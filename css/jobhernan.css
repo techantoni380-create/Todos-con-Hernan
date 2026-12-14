@@ -482,7 +482,7 @@ img { max-width: 100%; }
 .jb-done .jb-big { font-size: 56px; }
 
 /* ---------- Por qué este servicio ---------- */
-.jb-story { display: grid; grid-template-columns: 340px 1fr; gap: 34px; align-items: center; }
+.jb-story { display: grid; grid-template-columns: 220px 1fr; gap: 34px; align-items: center; }
 .jb-story img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .15); }
 .jb-story p { color: #d6e3eb; line-height: 1.7; font-size: 17px; }
 .jb-story .jb-sign { color: #fff; font-weight: 900; }
@@ -496,6 +496,13 @@ img { max-width: 100%; }
 .jb-quote p { margin: 0 0 14px; font-size: 17px; line-height: 1.5; }
 .jb-quote cite { color: var(--muted); font-style: normal; font-weight: 800; font-size: 14px; }
 .jb-quote.is-placeholder { border-style: dashed; opacity: .75; }
+
+/* Caminos */
+.jb-route { display: flex; flex-direction: column; text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
+.jb-route:hover { transform: translateY(-3px); border-color: #3a6585; }
+.jb-route p { flex: 1; }
+.jb-route-go { margin-top: 16px; color: var(--gold); font-weight: 900; }
+.jb-route.is-main { border: 2px solid var(--red); background: linear-gradient(160deg, rgba(239, 24, 32, .18), rgba(10, 32, 48, .85)); }
 
 /* FAQ */
 .jb-faq { display: grid; gap: 10px; }
