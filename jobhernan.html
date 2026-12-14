@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style id="stable-page-paint">
+  @view-transition { navigation: none; }
+  html.page-preparing { background: #071a28; }
+  html.page-preparing body { opacity: 0; animation: page-paint-fallback 0s 4s forwards; }
+  @keyframes page-paint-fallback { to { opacity: 1; } }
+  </style>
+  <script id="stable-page-paint-init">
+  (function () {
+    var root = document.documentElement;
+    root.classList.add('page-preparing');
+    function reveal() { root.classList.remove('page-preparing'); }
+    document.addEventListener('DOMContentLoaded', function () {
+      requestAnimationFrame(function () { requestAnimationFrame(reveal); });
+    }, { once: true });
+    window.addEventListener('pageshow', reveal);
+    window.setTimeout(reveal, 4000);
+  }());
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobHernan · Todos con Hernán</title>
+  <meta name="description" content="Análisis gratuito de tu perfil laboral y documentos de candidatura según el estándar suizo: CV, carta de motivación, rangos salariales y estrategia. De la mano de Hernán, 17 años en Suiza.">
+  <meta property="og:title" content="JobHernan · Todos con Hernán">
+  <meta property="og:description" content="Análisis gratuito de tu perfil y documentos según el estándar suizo. CV, carta de motivación y estrategia de búsqueda.">
+  <meta property="og:image" content="https://www.todosconhernan.com/img/imagelinkweb.png">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="css/language-selector.css">
+  <link rel="stylesheet" href="css/site-enhancements.css">
+  <link rel="stylesheet" href="css/jobhernan.css">
+</head>
+
+<body>
+  <div class="jb-bg" aria-hidden="true"></div>
+
+  <main>
+
+    <!-- ===================================================
+         HERO
+         =================================================== -->
+    <section class="jb-wrap jb-hero">
+      <div>
+        <span class="jb-kicker">🇨🇭 Servicio de CV · <span data-brand>JobHernan</span></span>
+        <h1>Que te llamen <span>en Suiza</span></h1>
+        <p class="jb-lead">
+          Analizamos tu perfil gratis y al momento. Después, si quieres, te preparamos
+          tu CV y tu carta de motivación según el estándar suizo, con rangos salariales,
+          empresas concretas y una estrategia clara para que tú mismo/a consigas la entrevista.
+        </p>
+        <div class="jb-hero-actions">
+          <a class="jb-btn jb-btn-red" href="#profiling">Empieza tu análisis gratis →</a>
+          <a class="jb-btn jb-btn-ghost" href="#paquetes">Ver paquetes</a>
+        </div>
+        <div class="jb-trust">
+          <span>⏱️ <b>5 minutos</b>, resultado al instante</span>
+          <span>🇪🇸 🇩🇪 <b>Español y alemán</b></span>
+          <span>🔒 Datos borrados <b>en 72 h</b></span>
+        </div>
+      </div>
+
+      <div class="jb-compass-card">
+        <img src="img/HernanManager.png" alt="Hernán, fundador de Todos con Hernán" width="1086" height="1448">
+        <div class="jb-badge"><small>De la mano de</small>Hernán · 17 años<br>en el mercado suizo</div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         PARA QUIÉN
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="para-quien">
+      <h2>¿Para quién es <span data-brand>JobHernan</span>?</h2>
+      <p class="jb-sub">Da igual si buscas un puesto operativo o una posición directiva: tenemos la estrategia adecuada para ti.</p>
+      <div class="jb-grid3">
+        <article class="jb-card">
+          <div class="jb-ico">🧳</div>
+          <h3>Acabas de llegar</h3>
+          <p>Eres nuevo/a en Suiza y no sabes por dónde empezar: qué documentos piden, cómo se escribe un CV aquí ni dónde buscar.</p>
+        </article>
+        <article class="jb-card">
+          <div class="jb-ico">📭</div>
+          <h3>Solo recibes rechazos</h3>
+          <p>Ya vives aquí y envías candidaturas, pero no te llaman. Casi siempre hay algo en tus documentos o en tu estrategia que se puede corregir.</p>
+        </article>
+        <article class="jb-card">
+          <div class="jb-ico">📈</div>
+          <h3>Quieres crecer</h3>
+          <p>Tienes trabajo, pero quieres ganar más o dar el salto a un puesto de responsabilidad. Te orientamos con salarios reales y empresas concretas.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         CÓMO FUNCIONA
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="como-funciona">
+      <h2>Así de <span>fácil</span></h2>
+      <p class="jb-sub">Primero te conocemos, gratis y sin compromiso. Solo después decides si sigues.</p>
+      <ol class="jb-steps">
+        <li><b>Profiling gratis</b>Respondes unas preguntas en español o alemán.</li>
+        <li><b>Evaluación al momento</b>Ves tu orientación y los puntos débiles en pantalla.</li>
+        <li><b>Eliges paquete</b>Solo si te convence lo que ves.</li>
+        <li><b>Pago seguro</b>Twint, tarjeta o transferencia bancaria.</li>
+        <li><b>Entrega en 48 h</b>Tus documentos en PDF y Word.</li>
+        <li><b>Soporte</b>48 horas para correcciones y ajustes.</li>
+      </ol>
+    </section>
+
+    <!-- ===================================================
+         PROFILING (ASISTENTE POR PASOS)
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="profiling">
+      <h2>Tu análisis <span>gratis</span></h2>
+      <p class="jb-sub">Seis pasos cortos. Al terminar ves tu evaluación en esta misma página, sin esperas.</p>
+
+      <form class="jb-panel jb-wizard" id="jbForm" novalidate>
+        <div class="jb-wizard-head">
+          <div class="jb-row">
+            <strong id="jbStepTitle">Tu situación</strong>
+            <small>Paso <span id="jbStepNum">1</span> de <span id="jbStepTotal">6</span></small>
+          </div>
+          <div class="jb-progress" aria-hidden="true"><i id="jbBar"></i></div>
+        </div>
+
+        <!-- PASO 1 · SITUACIÓN -->
+        <fieldset class="jb-step is-active" data-title="Tu situación" style="border:0;margin:0">
+          <h3>¿En qué punto estás?</h3>
+          <p class="jb-hint">Elige la opción que mejor te describe.</p>
+          <div class="jb-choices" data-required="situacion">
+            <label class="jb-choice"><input type="radio" name="situacion" value="nuevo"><span><em>🧳</em><b>Soy nuevo/a en Suiza</b>Llegué hace poco o estoy a punto de llegar.</span></label>
+            <label class="jb-choice"><input type="radio" name="situacion" value="rechazos"><span><em>📭</em><b>Busco y no me llaman</b>Envío candidaturas pero recibo rechazos o silencio.</span></label>
+            <label class="jb-choice"><input type="radio" name="situacion" value="crecer"><span><em>📈</em><b>Quiero crecer</b>Tengo trabajo, pero quiero ganar más o subir de nivel.</span></label>
+            <label class="jb-choice"><input type="radio" name="situacion" value="extranjero"><span><em>✈️</em><b>Aún vivo fuera</b>Quiero preparar mi salto a Suiza desde mi país.</span></label>
+          </div>
+          <p class="jb-error" data-error-for="situacion"></p>
+
+          <div class="jb-fields" style="margin-top:22px">
+            <div class="jb-field">
+              <label for="jbCanton">¿Dónde buscas trabajo?</label>
+              <select class="jb-select" id="jbCanton" name="canton" required>
+                <option value="">Elige un cantón o región</option>
+                <optgroup label="Zona alemana">
+                  <option value="ZH">Zúrich</option><option value="BE">Berna</option><option value="BS">Basilea</option>
+                  <option value="LU">Lucerna</option><option value="SG">San Galo</option><option value="AG">Argovia</option>
+                  <option value="TG">Turgovia</option><option value="ZG">Zug</option><option value="SO">Soleura</option>
+                  <option value="GR">Grisones</option><option value="SZ">Schwyz</option><option value="OTRO_DE">Otro cantón alemán</option>
+                </optgroup>
+                <optgroup label="Zona francesa">
+                  <option value="GE">Ginebra</option><option value="VD">Vaud</option><option value="NE">Neuchâtel</option>
+                  <option value="FR">Friburgo</option><option value="VS">Valais</option><option value="JU">Jura</option>
+                </optgroup>
+                <optgroup label="Zona italiana">
+                  <option value="TI">Tesino</option>
+                </optgroup>
+                <option value="TODA">Toda Suiza / aún no lo sé</option>
+              </select>
+              <p class="jb-error" data-error-for="canton"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbPermiso">Permiso de residencia</label>
+              <select class="jb-select" id="jbPermiso" name="permiso" required>
+                <option value="">Elige una opción</option>
+                <option value="CH">Nacionalidad suiza</option>
+                <option value="C">Permiso C</option>
+                <option value="B">Permiso B</option>
+                <option value="L">Permiso L</option>
+                <option value="G">Permiso G (fronterizo)</option>
+                <option value="F_N">Permiso F / N</option>
+                <option value="UE_SIN">Ciudadano/a UE/EFTA, aún sin permiso</option>
+                <option value="NO_UE">Fuera de la UE, sin permiso</option>
+              </select>
+              <p class="jb-error" data-error-for="permiso"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- PASO 2 · IDIOMAS -->
+        <fieldset class="jb-step" data-title="Idiomas" style="border:0;margin:0">
+          <h3>¿Qué idiomas hablas?</h3>
+          <p class="jb-hint">Sé honesto/a: en Suiza el idioma decide más candidaturas que el currículum. Marca tu nivel en cada uno.</p>
+          <div class="jb-langs" id="jbLangs"></div>
+          <p class="jb-error" data-error-for="idiomas"></p>
+        </fieldset>
+
+        <!-- PASO 3 · EXPERIENCIA -->
+        <fieldset class="jb-step" data-title="Experiencia" style="border:0;margin:0">
+          <h3>Tu experiencia</h3>
+          <p class="jb-hint">Con esto vemos si encajas mejor en puestos operativos o directivos.</p>
+          <div class="jb-fields">
+            <div class="jb-field">
+              <label for="jbSector">Sector o profesión</label>
+              <select class="jb-select" id="jbSector" name="sector" required>
+                <option value="">Elige un sector</option>
+                <option>Gastronomía y hostelería</option>
+                <option>Limpieza y mantenimiento</option>
+                <option>Construcción y oficios</option>
+                <option>Logística y transporte</option>
+                <option>Salud y cuidados</option>
+                <option>Comercio y ventas</option>
+                <option>Administración y finanzas</option>
+                <option>Tecnología e informática</option>
+                <option>Ingeniería e industria</option>
+                <option>Educación y social</option>
+                <option>Marketing y comunicación</option>
+                <option>Otro</option>
+              </select>
+              <p class="jb-error" data-error-for="sector"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbPuesto">Puesto que buscas</label>
+              <input class="jb-input" id="jbPuesto" name="puesto" placeholder="Ej.: cocinero/a, enfermero/a, jefe/a de proyecto" required>
+              <p class="jb-error" data-error-for="puesto"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbAnios">Años de experiencia en tu campo</label>
+              <select class="jb-select" id="jbAnios" name="anios" required>
+                <option value="">Elige</option>
+                <option value="0">Menos de 1 año</option>
+                <option value="2">1 a 3 años</option>
+                <option value="5">4 a 7 años</option>
+                <option value="10">8 a 14 años</option>
+                <option value="16">15 años o más</option>
+              </select>
+              <p class="jb-error" data-error-for="anios"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbSuiza">De ellos, ¿cuántos en Suiza?</label>
+              <select class="jb-select" id="jbSuiza" name="aniosSuiza" required>
+                <option value="">Elige</option>
+                <option value="0">Ninguno todavía</option>
+                <option value="1">Menos de 2 años</option>
+                <option value="3">2 a 5 años</option>
+                <option value="6">Más de 5 años</option>
+              </select>
+              <p class="jb-error" data-error-for="aniosSuiza"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbEquipo">¿Has dirigido personas?</label>
+              <select class="jb-select" id="jbEquipo" name="equipo" required>
+                <option value="">Elige</option>
+                <option value="0">No</option>
+                <option value="1">Sí, de forma puntual o como suplente</option>
+                <option value="2">Sí, un equipo de hasta 10 personas</option>
+                <option value="3">Sí, más de 10 personas o varios equipos</option>
+              </select>
+              <p class="jb-error" data-error-for="equipo"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbFormacion">Formación más alta</label>
+              <select class="jb-select" id="jbFormacion" name="formacion" required>
+                <option value="">Elige</option>
+                <option value="0">Escolar / sin título</option>
+                <option value="1">Formación profesional (FP, EFZ, oficio)</option>
+                <option value="2">Técnico superior / Fachhochschule</option>
+                <option value="3">Universidad (grado)</option>
+                <option value="4">Máster o doctorado</option>
+              </select>
+              <p class="jb-error" data-error-for="formacion"></p>
+            </div>
+            <div class="jb-field full">
+              <label for="jbReconocido">¿Tu título está reconocido en Suiza?</label>
+              <select class="jb-select" id="jbReconocido" name="reconocido" required>
+                <option value="">Elige</option>
+                <option value="si">Sí, ya está reconocido o es suizo</option>
+                <option value="tramite">Está en trámite</option>
+                <option value="no">No / no sé si lo necesito</option>
+              </select>
+              <p class="jb-error" data-error-for="reconocido"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- PASO 4 · PERSONALIDAD -->
+        <fieldset class="jb-step" data-title="Personalidad" style="border:0;margin:0">
+          <h3>¿Cómo trabajas?</h3>
+          <p class="jb-hint">Seis pares rápidos. Marca el círculo más cerca de la frase con la que te identificas. No hay respuestas buenas ni malas.</p>
+          <div class="jb-pairs" id="jbPairs"></div>
+          <p class="jb-error" data-error-for="personalidad"></p>
+        </fieldset>
+
+        <!-- PASO 5 · DOCUMENTOS -->
+        <fieldset class="jb-step" data-title="Tus documentos" style="border:0;margin:0">
+          <h3>Tus documentos actuales</h3>
+          <p class="jb-hint">Así detectamos dónde cojean. Si tienes tu CV a mano, súbelo: Hernán trabajará con material real.</p>
+          <div class="jb-fields">
+            <div class="jb-field full">
+              <span class="jb-legend">¿Qué tienes ya preparado? <span class="opt">(marca todo lo que tengas)</span></span>
+              <div class="jb-choices" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+                <label class="jb-choice"><input type="checkbox" name="docs" value="cv"><span><b>CV</b>Currículum actual</span></label>
+                <label class="jb-choice"><input type="checkbox" name="docs" value="foto"><span><b>Foto profesional</b>En el CV</span></label>
+                <label class="jb-choice"><input type="checkbox" name="docs" value="carta"><span><b>Carta de motivación</b>Motivationsschreiben</span></label>
+                <label class="jb-choice"><input type="checkbox" name="docs" value="zeugnis"><span><b>Certificados de trabajo</b>Arbeitszeugnisse / referencias</span></label>
+                <label class="jb-choice"><input type="checkbox" name="docs" value="linkedin"><span><b>LinkedIn</b>Perfil actualizado</span></label>
+              </div>
+            </div>
+            <div class="jb-field">
+              <label for="jbPaginas">¿Cuántas páginas tiene tu CV?</label>
+              <select class="jb-select" id="jbPaginas" name="paginas">
+                <option value="">No tengo CV</option>
+                <option value="1">1 página</option>
+                <option value="2">2 páginas</option>
+                <option value="3">3 o más páginas</option>
+              </select>
+            </div>
+            <div class="jb-field">
+              <label for="jbCandidaturas">Candidaturas enviadas en los últimos 3 meses</label>
+              <select class="jb-select" id="jbCandidaturas" name="candidaturas">
+                <option value="0">Ninguna</option>
+                <option value="5">1 a 10</option>
+                <option value="20">11 a 30</option>
+                <option value="40">Más de 30</option>
+              </select>
+            </div>
+            <div class="jb-field">
+              <label for="jbEntrevistas">¿Y cuántas entrevistas conseguiste?</label>
+              <select class="jb-select" id="jbEntrevistas" name="entrevistas">
+                <option value="0">Ninguna</option>
+                <option value="1">1 o 2</option>
+                <option value="3">3 o más</option>
+              </select>
+            </div>
+            <div class="jb-field">
+              <label for="jbSalario">Salario bruto anual que te gustaría <span class="opt">(CHF, opcional)</span></label>
+              <input class="jb-input" id="jbSalario" name="salario" inputmode="numeric" placeholder="Ej.: 65000">
+            </div>
+            <div class="jb-field full">
+              <span class="jb-legend">Sube tu CV actual <span class="opt">(opcional · PDF o Word · máx. 8 MB)</span></span>
+              <label class="jb-drop" id="jbDrop">
+                <input type="file" id="jbCv" name="cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                <span style="font-size:30px">📄</span>
+                <b>Arrastra tu CV aquí o pulsa para elegirlo</b>
+                <span>Se usa solo para preparar tus documentos.</span>
+              </label>
+              <div class="jb-file" id="jbFileName"></div>
+              <p class="jb-error" data-error-for="cv"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- PASO 6 · CONTACTO -->
+        <fieldset class="jb-step" data-title="Tus datos" style="border:0;margin:0">
+          <h3>¿A quién le mostramos el resultado?</h3>
+          <p class="jb-hint">Tu evaluación aparece al instante en pantalla. Con estos datos Hernán puede contactarte si eliges un paquete.</p>
+          <div class="jb-fields">
+            <div class="jb-field">
+              <label for="jbNombre">Nombre</label>
+              <input class="jb-input" id="jbNombre" name="nombre" autocomplete="given-name" required>
+              <p class="jb-error" data-error-for="nombre"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbEmail">Email</label>
+              <input class="jb-input" id="jbEmail" name="email" type="email" autocomplete="email" required>
+              <p class="jb-error" data-error-for="email"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbTel">WhatsApp <span class="opt">(opcional)</span></label>
+              <input class="jb-input" id="jbTel" name="telefono" type="tel" autocomplete="tel" placeholder="+41 …">
+            </div>
+            <div class="jb-field">
+              <label for="jbIdiomaDocs">Idioma de tus documentos</label>
+              <select class="jb-select" id="jbIdiomaDocs" name="idiomaDocs">
+                <option value="de">Alemán</option>
+                <option value="es-de">Alemán y español</option>
+                <option value="fr">Francés</option>
+                <option value="en">Inglés</option>
+              </select>
+            </div>
+            <div class="jb-field full">
+              <label class="jb-check">
+                <input type="checkbox" name="privacidad" id="jbPrivacidad" required>
+                <span>Acepto la <a href="privacidad.html" target="_blank">política de privacidad</a>. Mis datos se usan solo para mi análisis y mis documentos, y se borran como máximo 72 horas después de la entrega.</span>
+              </label>
+              <p class="jb-error" data-error-for="privacidad"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="jb-nav">
+          <button type="button" class="jb-btn jb-btn-ghost" id="jbPrev">← Atrás</button>
+          <button type="button" class="jb-btn jb-btn-red" id="jbNext">Siguiente →</button>
+        </div>
+      </form>
+
+      <!-- ===================================================
+           RESULTADO
+           =================================================== -->
+      <div class="jb-result" id="jbResult" aria-live="polite">
+        <div class="jb-result-top">
+          <div class="jb-orient">
+            <small>Tu evaluación gratuita · <span data-brand>JobHernan</span></small>
+            <h3 id="jbOrientTitle">Perfil operativo</h3>
+            <p id="jbOrientText"></p>
+            <div class="jb-meter">
+              <div class="jb-row"><span>Operativo</span><span>Mando medio</span><span>Directivo</span></div>
+              <div class="jb-track"><b id="jbOrientDot" style="left:0%"></b></div>
+            </div>
+            <p id="jbPersona" style="margin-top:18px"></p>
+          </div>
+          <div class="jb-scores" id="jbScores"></div>
+        </div>
+        <div class="jb-findings">
+          <div class="jb-weak">
+            <h4>Dónde cojean probablemente tus candidaturas</h4>
+            <ul id="jbWeak"></ul>
+          </div>
+          <div class="jb-strong">
+            <h4>Lo que ya juega a tu favor</h4>
+            <ul id="jbStrong"></ul>
+          </div>
+        </div>
+        <p style="margin-top:20px;text-align:center">
+          <a class="jb-btn jb-btn-red" href="#paquetes" id="jbToPacks">Ver el paquete que te recomendamos →</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         PAQUETES
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="paquetes">
+      <h2>Tus <span>paquetes</span></h2>
+      <p class="jb-sub" id="jbPackIntro">Documentos en PDF y Word, entregados en 48 horas y con 48 horas de soporte para correcciones.</p>
+      <div class="jb-packs">
+        <article class="jb-pack" data-pack="p1">
+          <span class="jb-reco-tag">Recomendado para ti</span>
+          <small>Paquete 1</small>
+          <h3>Arranca Bien</h3>
+          <div class="jb-price"><sup>CHF</sup>79</div>
+          <p>Para dar tus primeros pasos rápido.</p>
+          <ul>
+            <li>CV profesional según el estándar suizo</li>
+            <li>En tu idioma, en PDF y Word</li>
+            <li>Tu evaluación de perfil</li>
+            <li>48 h de soporte para correcciones</li>
+          </ul>
+          <button type="button" class="jb-btn jb-btn-ghost" data-choose="p1">Elegir Arranca Bien</button>
+        </article>
+        <article class="jb-pack" data-pack="p2">
+          <span class="jb-reco-tag">Recomendado para ti</span>
+          <small>Paquete 2</small>
+          <h3>Preséntate Mejor</h3>
+          <div class="jb-price"><sup>CHF</sup>149</div>
+          <p>Para cualquier persona que quiera destacar.</p>
+          <ul>
+            <li>Todo lo del Paquete 1</li>
+            <li class="plus">Carta de motivación personalizada</li>
+            <li class="plus">Perfil de personalidad para tu candidatura</li>
+            <li>48 h de soporte para correcciones</li>
+          </ul>
+          <button type="button" class="jb-btn jb-btn-ghost" data-choose="p2">Elegir Preséntate Mejor</button>
+        </article>
+        <article class="jb-pack" data-pack="p3">
+          <span class="jb-reco-tag">Recomendado para ti</span>
+          <small>Paquete 3</small>
+          <h3>Impulsa tu Búsqueda</h3>
+          <div class="jb-price"><sup>CHF</sup>249</div>
+          <p>El máximo apoyo, también para puestos de liderazgo.</p>
+          <ul>
+            <li>Todo lo del Paquete 2</li>
+            <li class="plus">Tu plan de búsqueda: lista de empresas</li>
+            <li class="plus">Orientación salarial y términos de búsqueda</li>
+            <li class="plus">Optimización de LinkedIn</li>
+            <li class="plus">Plantillas de contacto</li>
+          </ul>
+          <button type="button" class="jb-btn jb-btn-ghost" data-choose="p3">Elegir Impulsa tu Búsqueda</button>
+        </article>
+      </div>
+
+      <!-- PEDIDO -->
+      <div class="jb-order" id="jbOrder">
+        <div class="jb-panel">
+          <div class="jb-order-grid" id="jbOrderGrid">
+            <div class="jb-summary">
+              <h3 style="margin-top:0">Tu pedido</h3>
+              <dl id="jbSummary"></dl>
+              <p class="jb-hint" id="jbNoProfile" style="color:var(--gold);display:none;margin-top:16px">
+                Aún no has hecho tu análisis gratuito. Puedes pedir el paquete igualmente, pero con el análisis Hernán tendrá mucha más información.
+                <a href="#profiling">Hacerlo ahora →</a>
+              </p>
+            </div>
+            <div>
+              <h3 style="margin-top:0" id="jbPayTitle">Forma de pago</h3>
+              <div class="jb-pay" id="jbPay">
+                <label class="jb-choice"><input type="radio" name="pago" value="twint" checked><span><b>📱 Twint</b>Rápido desde tu móvil.</span></label>
+                <label class="jb-choice"><input type="radio" name="pago" value="tarjeta"><span><b>💳 Tarjeta</b>Visa, Mastercard.</span></label>
+                <label class="jb-choice"><input type="radio" name="pago" value="transferencia"><span><b>🏦 Transferencia</b>Recibes los datos bancarios por email.</span></label>
+              </div>
+              <p class="jb-hint" id="jbPayNote" style="color:var(--muted);font-size:14px;line-height:1.5"></p>
+              <button type="button" class="jb-btn jb-btn-red" id="jbConfirm" style="width:100%">Confirmar pedido</button>
+            </div>
+          </div>
+          <div class="jb-done" id="jbDone">
+            <div class="jb-big">✅</div>
+            <h3 id="jbDoneTitle">¡Solicitud enviada!</h3>
+            <p id="jbDoneText" style="color:#d6e3eb;line-height:1.6;max-width:620px;margin:0 auto"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         POR QUÉ
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="por-que">
+      <div class="jb-panel jb-story">
+        <img src="img/HernanManager.png" alt="Hernán" width="1086" height="1448" loading="lazy">
+        <div>
+          <h2>Entre <span>dos mundos</span></h2>
+          <p>
+            Nací y crecí en Colombia, y llevo 17 años viviendo en Suiza. Aquí construí mi carrera,
+            dirigí mi propia empresa y aprendí de verdad cómo funciona el mercado laboral suizo.
+          </p>
+          <p>
+            Colombia me dio resiliencia y cercanía con las personas. Suiza me enseñó precisión, calidad y estructura.
+            <span data-brand>JobHernan</span> une ambas cosas: entender cómo se siente buscar trabajo en un sistema nuevo,
+            y el conocimiento concreto de lo que realmente funciona aquí.
+          </p>
+          <p class="jb-sign">— Hernán, Todos con Hernán</p>
+          <div class="jb-stats">
+            <div><b>17</b><span>años en Suiza</span></div>
+            <div><b>48 h</b><span>entrega de documentos</span></div>
+            <div><b>2</b><span>idiomas: ES · DE</span></div>
+            <div><b>100%</b><span>revisado por una persona</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         TESTIMONIOS
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="testimonios">
+      <h2>Lo que dicen <span>nuestros clientes</span></h2>
+      <div class="jb-quotes">
+        <blockquote class="jb-quote">
+          <p>"A la mañana siguiente de recibir mis documentos, ya recibí la primera llamada."</p>
+          <cite>M.R. · Rorschach</cite>
+        </blockquote>
+        <blockquote class="jb-quote is-placeholder">
+          <p>Aquí irá el próximo testimonio real de un cliente.</p>
+          <cite>Pendiente</cite>
+        </blockquote>
+        <blockquote class="jb-quote is-placeholder">
+          <p>Aquí irá el próximo testimonio real de un cliente.</p>
+          <cite>Pendiente</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         PREGUNTAS FRECUENTES
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="faq">
+      <h2>Preguntas <span>frecuentes</span></h2>
+      <div class="jb-faq">
+        <details><summary>¿Necesito saber alemán?</summary><p>No. Haces el análisis en tu idioma y tus documentos se preparan en alemán (o en el idioma de la región donde buscas), según el estándar suizo. Si lo necesitas, también en español.</p></details>
+        <details><summary>¿El análisis es realmente gratis?</summary><p>Sí. El profiling y la evaluación son 100% gratuitos y sin compromiso. Solo después decides si sigues y con qué paquete.</p></details>
+        <details><summary>¿Qué pasa si no estoy satisfecho/a con los documentos?</summary><p>Tienes 48 horas desde la entrega para pedir correcciones y ajustes.</p></details>
+        <details><summary>¿En qué se diferencia de un generador de CV?</summary><p>Los generadores te dan plantillas o textos genéricos. Aquí una persona que conoce el mercado suizo revisa tu caso y te da documentos, contactos concretos y una estrategia que se adapta a ti.</p></details>
+        <details><summary>¿Sirve para puestos directivos?</summary><p>Sí. El Paquete 3 está pensado para todo tipo de posiciones, también de liderazgo, con lista de empresas, optimización de LinkedIn y orientación salarial.</p></details>
+        <details><summary>¿Qué pasa con mis datos?</summary><p>Se usan solo para crear tus documentos. Una vez que confirmas que están correctos, tus datos personales se borran como máximo 72 horas después de la entrega (48 h de revisión + 24 h si hay correcciones).</p></details>
+        <details><summary>¿Me garantizáis un trabajo?</summary><p>No. Ningún servicio serio puede garantizarte un trabajo o una entrevista: la decisión final es del empleador. Lo que sí garantizamos es un trabajo profesional, hecho según el estándar suizo, revisado personalmente y con soporte en tu idioma.</p></details>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         CIERRE
+         =================================================== -->
+    <section class="jb-wrap jb-section jb-final">
+      <div class="jb-panel">
+        <h2>¿Listo/a para que <span>te llamen</span>?</h2>
+        <p class="jb-sub" style="margin:0 auto 22px">Cinco minutos, gratis, y sabrás por dónde empezar.</p>
+        <a class="jb-btn jb-btn-red" href="#profiling">Crear mi análisis gratis →</a>
+        <div class="jb-contact" id="jbContact">
+          <a class="jb-btn jb-btn-ghost" href="contacto.html">✉️ Contacto</a>
+        </div>
+      </div>
+    </section>
+
+    <p class="jb-wrap jb-legal">
+      <span data-brand>JobHernan</span> ayuda a optimizar tus documentos de candidatura y tu estrategia de búsqueda,
+      pero no es una agencia de colocación ni garantiza un empleo: la decisión final depende del empleador.
+      Tus datos se usan exclusivamente para crear tus documentos y se eliminan a más tardar 72 horas después de la entrega.
+      Consulta la <a href="privacidad.html">política de privacidad</a>, la <a href="proteccion-datos.html">protección de datos</a>
+      y las <a href="condiciones-uso.html">condiciones de uso</a>.
+    </p>
+  </main>
+
+  <footer class="site-credits">
+    <p>© 2026 Todos con Hernán · Suiza · Todos los derechos reservados.</p>
+    <p class="developer-credit">
+      <a href="https://www.instagram.com/techantoni/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
+        Yonathan Alvarado · Full Stack Web Developer · Spain
+      </a>
+    </p>
+  </footer>
+
+  <!-- El nombre, el contacto y el pago se configuran al principio de js/jobhernan.js -->
+  <script src="js/jobhernan.js"></script>
+  <script src="js/site-header.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/legal-footer.js"></script>
+  <script src="js/chat-widget.js"></script>
+</body>
+</html>
