@@ -33,15 +33,16 @@
 </head>
 
 <body>
-  <div class="jb-bg" aria-hidden="true"></div>
 
   <main>
 
     <!-- ===================================================
          HERO
          =================================================== -->
+  <div class="jb-bg" aria-hidden="true"></div>
+    <div class="jb-heroband">
     <section class="jb-wrap jb-hero">
-      <div>
+      <div class="jb-glass jb-hero-text">
         <span class="jb-kicker">🇨🇭 Todos con Hernán · <span data-brand>JobHernan</span></span>
         <h1>Que te llamen <span>en Suiza</span></h1>
         <p class="jb-lead">
@@ -65,11 +66,12 @@
         <div class="jb-badge"><small>De la mano de</small>Hernán · más de 26<br>años en Suiza</div>
       </div>
     </section>
+    </div>
 
     <!-- ===================================================
          PARA QUIÉN
          =================================================== -->
-    <section class="jb-wrap jb-section" id="para-quien">
+    <section class="jb-wrap jb-section jb-glass jb-block" id="para-quien">
       <h2>¿Para quién es <span data-brand>JobHernan</span>?</h2>
       <p class="jb-sub">Da igual si buscas un puesto operativo o una posición directiva: tenemos la estrategia adecuada para ti.</p>
       <div class="jb-grid3">
@@ -94,7 +96,7 @@
     <!-- ===================================================
          CÓMO FUNCIONA
          =================================================== -->
-    <section class="jb-wrap jb-section" id="como-funciona">
+    <section class="jb-wrap jb-section jb-glass jb-block" id="como-funciona">
       <h2>Así de <span>fácil</span></h2>
       <p class="jb-sub">Primero te conocemos, gratis y sin compromiso. Solo después decides si sigues.</p>
       <ol class="jb-steps">
@@ -385,7 +387,7 @@
       <!-- ===================================================
            RESULTADO
            =================================================== -->
-      <div class="jb-result" id="jbResult" aria-live="polite">
+      <div class="jb-result jb-panel" id="jbResult" aria-live="polite">
         <div class="jb-result-top">
           <div class="jb-orient">
             <small>Tu evaluación gratuita · <span data-brand>JobHernan</span></small>
@@ -418,7 +420,7 @@
     <!-- ===================================================
          PAQUETES
          =================================================== -->
-    <section class="jb-wrap jb-section" id="paquetes">
+    <section class="jb-wrap jb-section jb-glass jb-block" id="paquetes">
       <h2>Tus <span>paquetes</span></h2>
       <p class="jb-sub" id="jbPackIntro">Documentos en PDF y Word, entregados en 48 horas y con 48 horas de soporte para correcciones.</p>
       <div class="jb-packs">
@@ -474,7 +476,7 @@
             <div class="jb-summary">
               <h3 style="margin-top:0">Tu pedido</h3>
               <dl id="jbSummary"></dl>
-              <p class="jb-hint" id="jbNoProfile" style="color:var(--gold);display:none;margin-top:16px">
+              <p class="jb-hint" id="jbNoProfile" style="display:none;margin-top:16px">
                 Aún no has hecho tu análisis gratuito. Puedes pedir el paquete igualmente, pero con el análisis Hernán tendrá mucha más información.
                 <a href="#profiling">Hacerlo ahora →</a>
               </p>
@@ -486,14 +488,14 @@
                 <label class="jb-choice"><input type="radio" name="pago" value="tarjeta"><span><b>💳 Tarjeta</b>Visa, Mastercard.</span></label>
                 <label class="jb-choice"><input type="radio" name="pago" value="transferencia"><span><b>🏦 Transferencia</b>Recibes los datos bancarios por email.</span></label>
               </div>
-              <p class="jb-hint" id="jbPayNote" style="color:var(--muted);font-size:14px;line-height:1.5"></p>
+              <p class="jb-hint" id="jbPayNote" style="font-size:14px;line-height:1.5"></p>
               <button type="button" class="jb-btn jb-btn-red" id="jbConfirm" style="width:100%">Confirmar pedido</button>
             </div>
           </div>
           <div class="jb-done" id="jbDone">
             <div class="jb-big">✅</div>
             <h3 id="jbDoneTitle">¡Solicitud enviada!</h3>
-            <p id="jbDoneText" style="color:#d6e3eb;line-height:1.6;max-width:620px;margin:0 auto"></p>
+            <p id="jbDoneText" style="line-height:1.6;max-width:620px;margin:0 auto"></p>
           </div>
         </div>
       </div>
@@ -522,7 +524,7 @@
     <!-- ===================================================
          PREGUNTAS FRECUENTES
          =================================================== -->
-    <section class="jb-wrap jb-section" id="faq">
+    <section class="jb-wrap jb-section jb-glass jb-block" id="faq">
       <h2>Preguntas <span>frecuentes</span></h2>
       <div class="jb-faq">
         <details><summary>¿Necesito saber alemán?</summary><p>No. Haces el análisis en tu idioma y tus documentos se preparan en alemán (o en el idioma de la región donde buscas), según el estándar suizo. Si lo necesitas, también en español.</p></details>
@@ -536,8 +538,8 @@
     <!-- ===================================================
          CIERRE
          =================================================== -->
-    <section class="jb-wrap jb-section jb-final">
-      <div class="jb-panel">
+    <section class="jb-wrap jb-section jb-final" style="padding-top:24px">
+      <div class="jb-panel jb-cta">
         <h2>¿Listo/a para que <span>te llamen</span>?</h2>
         <p class="jb-sub" style="margin:0 auto 22px">Cinco minutos, gratis, y sabrás por dónde empezar.</p>
         <a class="jb-btn jb-btn-red" href="#profiling">Crear mi análisis gratis →</a>
