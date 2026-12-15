@@ -15,31 +15,12 @@ const SERVICIO_CONFIG = {
      "modo vista previa": no envía nada a nadie. */
   whatsapp: '',       // número de Hernán, solo cifras con prefijo: '41790000000'
   email: '',          // email de Hernán, p. ej. 'cv@todosconhernan.com'
-  formEndpoint: '',   // opcional: URL de Formspree / Web3Forms para recibir también el CV adjunto
+  formEndpoint: ''    // opcional: URL de Formspree / Web3Forms para recibir también el CV adjunto
 
-  /* Pago online. enabled: false = el cliente solo envía la solicitud y
-     Hernán le manda luego las instrucciones de pago (Twint, transferencia).
-     Con enabled: true y enlaces de pago (p. ej. Stripe Payment Links, que
-     aceptan tarjeta y Twint), el cliente paga al confirmar. */
-  payment: {
-    enabled: true,
-    links: { p1: '', p2: '', p3: '' }
-  }
 };
 
 (function () {
   'use strict';
-
-  /* En la vista previa se puede probar sin pago con ?pago=no */
-  const params = new URLSearchParams(location.search);
-  if (params.get('pago') === 'no') SERVICIO_CONFIG.payment.enabled = false;
-  if (params.get('pago') === 'si') SERVICIO_CONFIG.payment.enabled = true;
-
-  const PACKS = {
-    p1: { name: 'Arranca Bien', price: 79 },
-    p2: { name: 'Preséntate Mejor', price: 149 },
-    p3: { name: 'Impulsa tu Búsqueda', price: 249 }
-  };
 
   const LANGS = [
     ['de', 'Alemán'],
@@ -72,7 +53,6 @@ const SERVICIO_CONFIG = {
 
   let current = 0;
   let evaluation = null;
-  let chosenPack = null;
 
   /* ------------------------------------------------------------------ */
   /* TÍTULO: NOMBRE DEL SERVICIO                                        */
@@ -329,10 +309,6 @@ const SERVICIO_CONFIG = {
     if (d.anios >= 5) strong.push('Tus ' + (d.anios >= 15 ? 'más de 15' : 'varios') + ' años de experiencia son tu mejor argumento.');
     strong.push('Tu forma de trabajar (' + persona[0].toLowerCase() + ') es un argumento que la carta de motivación debe aprovechar.');
 
-    /* Paquete recomendado */
-    let pack = 'p1';
-    if (orientKey === 'directivo' || d.situacion === 'crecer' || d.situacion === 'extranjero') pack = 'p3';
-    else if (d.situacion === 'rechazos' || !has('carta') || orientKey === 'medio') pack = 'p2';
 
     return {
       orient: orient,
@@ -342,8 +318,7 @@ const SERVICIO_CONFIG = {
       persona: persona,
       scores: scores,
       weak: weak.slice(0, 5),
-      strong: strong.slice(0, 4),
-      pack: pack
+      strong: strong.slice(0, 4)
     };
   }
 
@@ -381,17 +356,7 @@ const SERVICIO_CONFIG = {
       $$('#jbScores i').forEach(function (i) { i.style.width = i.dataset.w + '%'; });
     });
 
-    /* Paquete recomendado */
-    $$('.jb-pack').forEach(function (p) {
-      const reco = p.dataset.pack === ev.pack;
-      p.classList.toggle('is-reco', reco);
-      const btn = p.querySelector('[data-choose]');
-      btn.classList.toggle('jb-btn-red', reco);
-      btn.classList.toggle('jb-btn-ghost', !reco);
-    });
-    $('#jbPackIntro').textContent = (d.nombre ? d.nombre + ', según' : 'Según') +
-      ' tu evaluación te recomendamos «' + PACKS[ev.pack].name + '». Documentos en PDF y Word, entregados en 48 horas y con 48 horas de soporte.';
-    $('#jbToPacks').textContent = 'Ver «' + PACKS[ev.pack].name + '», el paquete que te recomendamos →';
+    $('#jbToPacks').textContent = (d.nombre ? d.nombre + ', pide' : 'Pide') + ' tu CV y tu carta gratis →';
 
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
     retranslate();
@@ -400,15 +365,9 @@ const SERVICIO_CONFIG = {
   /* ------------------------------------------------------------------ */
   /* TÍTULO: PEDIDO Y ENVÍO                                             */
   /* ------------------------------------------------------------------ */
-  function payOnline() {
-    const links = SERVICIO_CONFIG.payment.links || {};
-    return SERVICIO_CONFIG.payment.enabled && !!links[chosenPack];
-  }
-
   function renderOrder() {
     const d = readForm();
-    const pack = PACKS[chosenPack];
-    const rows = [['Paquete', pack.name], ['Precio', 'CHF ' + pack.price], ['Entrega', 'En 48 horas, PDF + Word']];
+    const rows = [['Servicio', 'CV + carta de motivación + orientación'], ['Coste', 'Gratis']];
     if (d.nombre) rows.push(['Nombre', d.nombre]);
     if (d.email) rows.push(['Email', d.email]);
     if (evaluation) rows.push(['Perfil', evaluation.orientTitle]);
@@ -417,14 +376,6 @@ const SERVICIO_CONFIG = {
       return '<dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd>';
     }).join('');
     $('#jbNoProfile').style.display = evaluation ? 'none' : 'block';
-
-    const enabled = SERVICIO_CONFIG.payment.enabled;
-    $('#jbPay').style.display = enabled ? 'grid' : 'none';
-    $('#jbPayTitle').textContent = enabled ? 'Forma de pago' : 'Enviar solicitud';
-    $('#jbPayNote').textContent = enabled
-      ? 'Pago seguro. Empezamos a trabajar en cuanto se confirma el pago.'
-      : 'No pagas nada ahora. Hernán revisa tu solicitud y te escribe en menos de 24 horas con los siguientes pasos y las instrucciones de pago (Twint o transferencia).';
-    $('#jbConfirm').textContent = enabled ? 'Confirmar y pagar CHF ' + pack.price : 'Enviar solicitud a Hernán';
 
     $('#jbOrderGrid').style.display = '';
     $('#jbDone').classList.remove('is-visible');
@@ -435,10 +386,8 @@ const SERVICIO_CONFIG = {
   }
 
   function summaryText(d) {
-    const pack = PACKS[chosenPack];
     const lines = [
       'Nueva solicitud · ' + SERVICIO_CONFIG.brand,
-      'Paquete: ' + pack.name + ' (CHF ' + pack.price + ')',
       'Nombre: ' + (d.nombre || '-'),
       'Email: ' + (d.email || '-'),
       'WhatsApp: ' + (d.telefono || '-')
@@ -448,10 +397,6 @@ const SERVICIO_CONFIG = {
       lines.push('Puesto: ' + d.puesto + ' (' + d.sector + ')');
       lines.push('Cantón: ' + d.canton + ' · Permiso: ' + d.permiso);
       lines.push('Idiomas: ' + LANGS.map(function (l) { return l[0].toUpperCase() + ' ' + LEVELS[d.langs[l[0]]]; }).join(', '));
-    }
-    if (SERVICIO_CONFIG.payment.enabled) {
-      const pay = $('input[name="pago"]:checked');
-      lines.push('Pago: ' + (pay ? pay.value : '-'));
     }
     return lines.join('\n');
   }
@@ -467,7 +412,6 @@ const SERVICIO_CONFIG = {
       try {
         const fd = new FormData();
         fd.append('resumen', text);
-        fd.append('paquete', chosenPack);
         fd.append('email', d.email);
         fd.append('nombre', d.nombre);
         fd.append('datos', JSON.stringify(Object.assign({}, d, { cv: d.cv ? d.cv.name : null, evaluacion: evaluation })));
@@ -477,20 +421,14 @@ const SERVICIO_CONFIG = {
       } catch (_) { sent = false; }
     }
 
-    const pay = $('input[name="pago"]:checked');
-    if (payOnline() && pay && pay.value !== 'transferencia') {
-      location.href = SERVICIO_CONFIG.payment.links[chosenPack];
-      return;
-    }
-
     let title = '¡Solicitud enviada!';
-    let msg = 'Gracias' + (d.nombre ? ', ' + d.nombre : '') + '. Hernán revisa tu caso y te escribe en menos de 24 horas a ' + (d.email || 'tu email') + '. Tus documentos llegan 48 horas después del pago.';
+    let msg = 'Gracias' + (d.nombre ? ', ' + d.nombre : '') + '. Hernán revisa tu caso y te escribe a ' + (d.email || 'tu email') + ' para preparar tus documentos.';
 
     if (!sent && SERVICIO_CONFIG.whatsapp) {
       window.open('https://wa.me/' + SERVICIO_CONFIG.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
       msg = 'Se ha abierto WhatsApp con tu solicitud ya escrita: solo tienes que pulsar Enviar.' + (d.cv ? ' Adjunta allí también tu CV.' : '');
     } else if (!sent && SERVICIO_CONFIG.email) {
-      location.href = 'mailto:' + SERVICIO_CONFIG.email + '?subject=' + encodeURIComponent('Solicitud ' + SERVICIO_CONFIG.brand + ' · ' + PACKS[chosenPack].name) + '&body=' + encodeURIComponent(text);
+      location.href = 'mailto:' + SERVICIO_CONFIG.email + '?subject=' + encodeURIComponent('Solicitud ' + SERVICIO_CONFIG.brand) + '&body=' + encodeURIComponent(text);
       msg = 'Se ha abierto tu email con la solicitud ya escrita: solo tienes que enviarla.' + (d.cv ? ' Adjunta también tu CV.' : '');
     } else if (!sent) {
       title = 'Vista previa: solicitud lista';
@@ -561,15 +499,9 @@ const SERVICIO_CONFIG = {
     /* Avanzar con Enter en los campos de texto */
     $('#jbForm').addEventListener('submit', function (e) { e.preventDefault(); $('#jbNext').click(); });
 
-    $$('[data-choose]').forEach(function (b) {
-      b.addEventListener('click', function () { chosenPack = b.dataset.choose; renderOrder(); });
-    });
+    $('#jbRequest').addEventListener('click', renderOrder);
+    $('#jbToPacks').addEventListener('click', function (e) { e.preventDefault(); renderOrder(); });
     $('#jbConfirm').addEventListener('click', confirmOrder);
-
-    /* Si cambia la configuración (p. ej. activar o quitar el pago), refrescar el pedido. */
-    document.addEventListener('jobhernan:config', function () {
-      if (chosenPack && $('#jbOrder').classList.contains('is-visible')) renderOrder();
-    });
 
     if (SERVICIO_CONFIG.whatsapp) {
       const a = document.createElement('a');
