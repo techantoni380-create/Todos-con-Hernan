@@ -1,6 +1,6 @@
 /* ==========================================================================
-   JOBHERNAN · Servicio de CV en Suiza · Todos con Hernán
-   Profiling por pasos, evaluación al instante, paquetes y pedido.
+   CONECTASUIZA · Servicio de CV en Suiza · Todos con Hernán
+   Profiling por pasos, evaluación al instante y CV + carta escritos por IA.
    Todo funciona en el navegador (la web es estática, en GitHub Pages).
    ========================================================================== */
 
@@ -9,14 +9,12 @@
    ========================================================================== */
 const SERVICIO_CONFIG = {
   /* Nombre del servicio: se cambia aquí y aparece en toda la página. */
-  brand: 'JobHernan',
+  brand: 'ConectaSuiza',
 
-  /* Dónde llegan las solicitudes. Con todo vacío la página funciona en
-     "modo vista previa": no envía nada a nadie. */
-  whatsapp: '',       // número de Hernán, solo cifras con prefijo: '41790000000'
-  email: '',          // email de Hernán, p. ej. 'cv@todosconhernan.com'
-  formEndpoint: ''    // opcional: URL de Formspree / Web3Forms para recibir también el CV adjunto
-
+  /* Dirección del Worker de Cloudflare que escribe el CV con IA
+     (ver worker/LEEME-conectasuiza-ia.txt). Vacío = modo vista previa:
+     se muestra un CV de ejemplo hecho con las respuestas, sin IA. */
+  aiEndpoint: ''
 };
 
 (function () {
@@ -363,84 +361,251 @@ const SERVICIO_CONFIG = {
   }
 
   /* ------------------------------------------------------------------ */
-  /* TÍTULO: PEDIDO Y ENVÍO                                             */
+  /* TÍTULO: GENERADOR DE CV Y CARTA CON IA                             */
   /* ------------------------------------------------------------------ */
-  function renderOrder() {
-    const d = readForm();
-    const rows = [['Servicio', 'CV + carta de motivación + orientación'], ['Coste', 'Gratis']];
-    if (d.nombre) rows.push(['Nombre', d.nombre]);
-    if (d.email) rows.push(['Email', d.email]);
-    if (evaluation) rows.push(['Perfil', evaluation.orientTitle]);
-    if (d.cv) rows.push(['CV adjunto', d.cv.name]);
-    $('#jbSummary').innerHTML = rows.map(function (r) {
-      return '<dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd>';
-    }).join('');
-    $('#jbNoProfile').style.display = evaluation ? 'none' : 'block';
+  const DOC_TEXT = {
+    de: {
+      cv: 'Lebenslauf', carta: 'Bewerbungsschreiben', perfil: 'Profil', experiencia: 'Berufserfahrung',
+      formacion: 'Ausbildung', idiomas: 'Sprachen', competencias: 'Kompetenzen', datos: 'Persönliche Angaben',
+      wohnort: 'Wohnregion', permiso: 'Aufenthaltsbewilligung', email: 'E-Mail', tel: 'Telefon',
+      referencias: 'Arbeitszeugnisse und Referenzen auf Anfrage.', foto: 'Foto hinzufügen', hoy: 'de-CH',
+      levels: ['', 'Grundkenntnisse (A1–A2)', 'Gute Kenntnisse (B1)', 'Sehr gute Kenntnisse (B2)', 'Verhandlungssicher (C1–C2)', 'Muttersprache'],
+      langs: { de: 'Deutsch', fr: 'Französisch', it: 'Italienisch', en: 'Englisch', es: 'Spanisch' }
+    },
+    es: {
+      cv: 'Currículum vitae', carta: 'Carta de motivación', perfil: 'Perfil', experiencia: 'Experiencia profesional',
+      formacion: 'Formación', idiomas: 'Idiomas', competencias: 'Competencias', datos: 'Datos personales',
+      wohnort: 'Región', permiso: 'Permiso de residencia', email: 'Email', tel: 'Teléfono',
+      referencias: 'Certificados de trabajo y referencias a petición.', foto: 'Añadir foto', hoy: 'es-ES',
+      levels: ['', 'Básico (A1–A2)', 'Intermedio (B1)', 'Avanzado (B2)', 'Dominio (C1–C2)', 'Lengua materna'],
+      langs: { de: 'Alemán', fr: 'Francés', it: 'Italiano', en: 'Inglés', es: 'Español' }
+    },
+    fr: {
+      cv: 'Curriculum vitae', carta: 'Lettre de motivation', perfil: 'Profil', experiencia: 'Expérience professionnelle',
+      formacion: 'Formation', idiomas: 'Langues', competencias: 'Compétences', datos: 'Données personnelles',
+      wohnort: 'Région', permiso: 'Permis de séjour', email: 'E-mail', tel: 'Téléphone',
+      referencias: 'Certificats de travail et références sur demande.', foto: 'Ajouter une photo', hoy: 'fr-CH',
+      levels: ['', 'Notions (A1–A2)', 'Intermédiaire (B1)', 'Avancé (B2)', 'Courant (C1–C2)', 'Langue maternelle'],
+      langs: { de: 'Allemand', fr: 'Français', it: 'Italien', en: 'Anglais', es: 'Espagnol' }
+    },
+    en: {
+      cv: 'Curriculum vitae', carta: 'Cover letter', perfil: 'Profile', experiencia: 'Work experience',
+      formacion: 'Education', idiomas: 'Languages', competencias: 'Skills', datos: 'Personal details',
+      wohnort: 'Region', permiso: 'Residence permit', email: 'Email', tel: 'Phone',
+      referencias: 'Work certificates and references available on request.', foto: 'Add photo', hoy: 'en-GB',
+      levels: ['', 'Basic (A1–A2)', 'Intermediate (B1)', 'Upper intermediate (B2)', 'Fluent (C1–C2)', 'Native'],
+      langs: { de: 'German', fr: 'French', it: 'Italian', en: 'English', es: 'Spanish' }
+    }
+  };
+  const CANTON_NAME = {
+    ZH: 'Zürich', BE: 'Bern', BS: 'Basel', LU: 'Luzern', SG: 'St. Gallen', AG: 'Aargau', TG: 'Thurgau', ZG: 'Zug',
+    SO: 'Solothurn', GR: 'Graubünden', SZ: 'Schwyz', OTRO_DE: 'Deutschschweiz', GE: 'Genève', VD: 'Vaud',
+    NE: 'Neuchâtel', FR: 'Fribourg', VS: 'Valais', JU: 'Jura', TI: 'Ticino', TODA: 'Schweiz'
+  };
+  const PERMIT_NAME = {
+    CH: 'Schweizer/in', C: 'C', B: 'B', L: 'L', G: 'G', F_N: 'F / N', UE_SIN: 'EU/EFTA', NO_UE: ''
+  };
+  const SCRIPT_BASE = document.currentScript ? new URL('.', document.currentScript.src).href : 'js/';
 
-    $('#jbOrderGrid').style.display = '';
-    $('#jbDone').classList.remove('is-visible');
-    const order = $('#jbOrder');
-    order.classList.add('is-visible');
-    order.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  let generated = null;
+  let photoUrl = '';
+
+  /* Lee el texto de un PDF en el navegador (pdf.js de la propia web). */
+  async function pdfText(file) {
+    try {
+      const pdfjs = await import(SCRIPT_BASE + 'pdfjs/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = SCRIPT_BASE + 'pdfjs/pdf.worker.min.mjs';
+      const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      let text = '';
+      for (let i = 1; i <= Math.min(doc.numPages, 6); i++) {
+        const page = await doc.getPage(i);
+        const content = await page.getTextContent();
+        text += content.items.map(function (it) { return it.str; }).join(' ') + '\n';
+      }
+      return text.replace(/[ \t]+/g, ' ').trim().slice(0, 12000);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function aiInput(d, cvText) {
+    const idiomas = {};
+    LANGS.forEach(function (l) { if (d.langs[l[0]] > 0) idiomas[l[1]] = LEVELS[d.langs[l[0]]]; });
+    const sel = function (id) { const el = $(id); return el && el.selectedIndex > 0 ? el.options[el.selectedIndex].text : ''; };
+    return {
+      idioma: d.idiomaDocs || 'de',
+      perfil: {
+        nombre: d.nombre, email: d.email, telefono: d.telefono,
+        region: CANTON_NAME[d.canton] || '', permiso: sel('#jbPermiso'),
+        sector: d.sector, puesto: d.puesto, experiencia: sel('#jbAnios'), experienciaSuiza: sel('#jbSuiza'),
+        equipo: sel('#jbEquipo'), formacion: sel('#jbFormacion'), tituloReconocido: sel('#jbReconocido'),
+        idiomas: idiomas, documentos: d.docs, situacion: d.situacion
+      },
+      evaluacion: evaluation ? { orientacion: evaluation.orientTitle, formaDeTrabajar: evaluation.persona[0] } : null,
+      experienciaTexto: ($('#jbExperiencia') ? $('#jbExperiencia').value : '').trim().slice(0, 6000),
+      cvTexto: cvText || ''
+    };
+  }
+
+  /* Ejemplo local cuando aún no hay IA conectada (vista previa). */
+  function demoDocs(d) {
+    const lang = DOC_TEXT[d.idiomaDocs] ? d.idiomaDocs : 'de';
+    const de = lang === 'de';
+    const puesto = d.puesto || (de ? 'Fachkraft' : 'Profesional');
+    const lines = ($('#jbExperiencia') ? $('#jbExperiencia').value : '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+    const experiencia = lines.length ? lines.map(function (l) {
+      const m = l.match(/^([\d\s–\-\/.]+|[^·:]{0,14}\d{4}[^·:]*)\s*[·:]\s*(.+)$/);
+      return m ? { periodo: m[1].trim(), puesto: m[2].trim(), empresa: '', logros: [] } : { periodo: '', puesto: l, empresa: '', logros: [] };
+    }) : [{
+      periodo: '2019 – 2024', puesto: puesto, empresa: de ? 'Beispielfirma AG, Zürich' : 'Empresa de ejemplo, Madrid',
+      logros: de ? ['Selbständige Erledigung der täglichen Aufgaben mit hoher Qualität.', 'Einarbeitung neuer Mitarbeitender.']
+                 : ['Organización del trabajo diario con alta calidad.', 'Formación de nuevos compañeros.']
+    }];
+    const name = d.nombre || 'Laura Ejemplo';
+    return {
+      cv: {
+        nombre: name,
+        titular: puesto,
+        perfil: de
+          ? 'Engagierte/r ' + puesto + ' mit Erfahrung im Bereich ' + (d.sector || 'Dienstleistung') + '. Zuverlässig, lernbereit und motiviert, mich in einem Schweizer Team einzubringen.'
+          : puesto + ' con experiencia en ' + (d.sector || 'el sector') + '. Persona fiable, con ganas de aprender y motivada para aportar a un equipo en Suiza.',
+        experiencia: experiencia,
+        formacion: [{ periodo: '', titulo: ($('#jbFormacion') && $('#jbFormacion').selectedIndex > 0) ? $('#jbFormacion').options[$('#jbFormacion').selectedIndex].text : (de ? 'Berufsausbildung' : 'Formación profesional'), centro: '' }],
+        competencias: de ? ['Teamfähigkeit', 'Zuverlässigkeit', 'Belastbarkeit', 'Kundenorientierung'] : ['Trabajo en equipo', 'Fiabilidad', 'Resistencia al estrés', 'Orientación al cliente']
+      },
+      carta: {
+        asunto: de ? 'Bewerbung als ' + puesto : 'Candidatura para el puesto de ' + puesto,
+        saludo: de ? 'Sehr geehrte Damen und Herren' : 'Estimados señores y señoras:',
+        parrafos: de ? [
+          'Mit grossem Interesse bewerbe ich mich als ' + puesto + '. Die Arbeit in der Schweiz reizt mich besonders, weil Qualität, Zuverlässigkeit und Teamgeist hier einen hohen Stellenwert haben – Werte, die auch mich auszeichnen.',
+          'In meiner bisherigen Tätigkeit habe ich gelernt, selbständig und sorgfältig zu arbeiten und auch in hektischen Momenten den Überblick zu behalten.',
+          'Gerne überzeuge ich Sie in einem persönlichen Gespräch von meiner Motivation. Ich freue mich auf Ihre Rückmeldung.'
+        ] : [
+          'Me dirijo a ustedes con gran interés por el puesto de ' + puesto + '. Trabajar en Suiza me motiva especialmente porque aquí se valoran la calidad, la fiabilidad y el trabajo en equipo, valores que también me definen.',
+          'En mi experiencia he aprendido a trabajar de forma autónoma y cuidadosa, y a mantener la calma en los momentos de más trabajo.',
+          'Me encantaría explicarles mi motivación en una entrevista personal. Quedo a la espera de su respuesta.'
+        ],
+        despedida: de ? 'Freundliche Grüsse' : 'Atentamente,'
+      },
+      demo: true
+    };
+  }
+
+  function list(arr) { return Array.isArray(arr) ? arr.filter(Boolean) : []; }
+
+  function renderDocs(d, out) {
+    const lang = DOC_TEXT[out.idioma || d.idiomaDocs] ? (out.idioma || d.idiomaDocs) : 'de';
+    const T = DOC_TEXT[lang];
+    const e = escapeHtml;
+    const cv = out.cv || {};
+    const carta = out.carta || {};
+    const contact = [d.email, d.telefono, CANTON_NAME[d.canton]].filter(Boolean).map(e).join(' · ');
+    const idiomas = LANGS.filter(function (l) { return d.langs[l[0]] > 0; }).sort(function (a, b) { return d.langs[b[0]] - d.langs[a[0]]; })
+      .map(function (l) { return '<li><b>' + e(T.langs[l[0]]) + '</b> – ' + e(T.levels[d.langs[l[0]]]) + '</li>'; }).join('');
+    const photo = '<button type="button" class="jb-photo" data-no-translate title="' + e(T.foto) + '">' +
+      (photoUrl ? '<img src="' + photoUrl + '" alt="">' : '<span>📷<br>' + e(T.foto) + '</span>') + '</button>';
+    const row = function (periodo, main, sub, items) {
+      return '<div class="jb-row-doc"><div class="jb-when">' + e(periodo || '') + '</div><div><b>' + e(main || '') + '</b>' +
+        (sub ? '<div class="jb-sub-doc">' + e(sub) + '</div>' : '') +
+        (list(items).length ? '<ul>' + list(items).map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
+    };
+    const permit = PERMIT_NAME[d.permiso];
+    const datos = [
+      d.canton ? '<li><b>' + e(T.wohnort) + ':</b> ' + e(CANTON_NAME[d.canton]) + '</li>' : '',
+      permit ? '<li><b>' + e(T.permiso) + ':</b> ' + e(permit) + '</li>' : ''
+    ].join('');
+    const today = new Date().toLocaleDateString(T.hoy, { day: 'numeric', month: 'long', year: 'numeric' });
+
+    $('#jbDocs').innerHTML =
+      '<article class="jb-doc" data-no-translate contenteditable="true" spellcheck="true" lang="' + lang + '">' +
+        '<header class="jb-doc-head"><div><p class="jb-doc-kicker">' + e(T.cv) + '</p><h1>' + e(cv.nombre || d.nombre) + '</h1>' +
+        '<p class="jb-doc-role">' + e(cv.titular || d.puesto) + '</p><p class="jb-doc-contact">' + contact + '</p></div>' + photo + '</header>' +
+        (cv.perfil ? '<h2>' + e(T.perfil) + '</h2><p>' + e(cv.perfil) + '</p>' : '') +
+        (list(cv.experiencia).length ? '<h2>' + e(T.experiencia) + '</h2>' + list(cv.experiencia).map(function (x) {
+          return row(x.periodo, x.puesto, x.empresa, x.logros);
+        }).join('') : '') +
+        (list(cv.formacion).length ? '<h2>' + e(T.formacion) + '</h2>' + list(cv.formacion).map(function (x) {
+          return row(x.periodo, x.titulo, x.centro, []);
+        }).join('') : '') +
+        (idiomas ? '<h2>' + e(T.idiomas) + '</h2><ul class="jb-cols">' + idiomas + '</ul>' : '') +
+        (list(cv.competencias).length ? '<h2>' + e(T.competencias) + '</h2><ul class="jb-cols">' + list(cv.competencias).map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>' : '') +
+        (datos ? '<h2>' + e(T.datos) + '</h2><ul class="jb-cols">' + datos + '</ul>' : '') +
+        '<p class="jb-doc-foot">' + e(T.referencias) + '</p>' +
+      '</article>' +
+      '<article class="jb-doc jb-letter" data-no-translate contenteditable="true" spellcheck="true" lang="' + lang + '">' +
+        '<p class="jb-sender"><b>' + e(cv.nombre || d.nombre) + '</b><br>' + contact + '</p>' +
+        '<p class="jb-date">' + e(CANTON_NAME[d.canton] && d.canton !== 'TODA' ? CANTON_NAME[d.canton] + ', ' : '') + e(today) + '</p>' +
+        '<p class="jb-subject"><b>' + e(carta.asunto || '') + '</b></p>' +
+        '<p>' + e(carta.saludo || '') + '</p>' +
+        list(carta.parrafos).map(function (p) { return '<p>' + e(p) + '</p>'; }).join('') +
+        '<p>' + e(carta.despedida || '') + '</p><p class="jb-sign">' + e(cv.nombre || d.nombre) + '</p>' +
+      '</article>';
+
+    $('#jbGenNote').textContent = out.demo
+      ? 'Vista previa: esto es un EJEMPLO hecho con tus respuestas. Cuando la IA esté conectada, aquí aparecerá tu CV escrito por ella. Puedes hacer clic en cualquier texto para cambiarlo.'
+      : 'Escrito por inteligencia artificial: revísalo bien antes de enviarlo. Haz clic en cualquier texto para cambiarlo, añade tu foto y descarga el PDF.';
+  }
+
+  async function generate() {
+    const d = readForm();
+    const sec = $('#generar');
+    sec.hidden = false;
+    $('#jbDocs').innerHTML = '';
+    $('#jbGenError').hidden = true;
+    $('#jbLoading').hidden = false;
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    retranslate();
+
+    let out = null;
+    try {
+      if (SERVICIO_CONFIG.aiEndpoint) {
+        const cvText = d.cv ? await pdfText(d.cv) : '';
+        const r = await fetch(SERVICIO_CONFIG.aiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(aiInput(d, cvText))
+        });
+        const data = await r.json().catch(function () { return null; });
+        if (!r.ok || !data || !data.cv) throw new Error((data && data.error) || 'error');
+        out = data;
+      } else {
+        await new Promise(function (res) { setTimeout(res, 1200); });
+        out = demoDocs(d);
+      }
+    } catch (err) {
+      $('#jbLoading').hidden = true;
+      const el = $('#jbGenError');
+      el.textContent = err && err.message === 'limite'
+        ? 'Hoy se han creado muchos CVs y la IA ha llegado a su límite diario. Vuelve a intentarlo mañana.'
+        : 'La IA no ha podido escribir tu CV ahora mismo. Inténtalo de nuevo en unos minutos.';
+      el.hidden = false;
+      retranslate();
+      return;
+    }
+    generated = out;
+    $('#jbLoading').hidden = true;
+    renderDocs(d, out);
     retranslate();
   }
 
-  function summaryText(d) {
-    const lines = [
-      'Nueva solicitud · ' + SERVICIO_CONFIG.brand,
-      'Nombre: ' + (d.nombre || '-'),
-      'Email: ' + (d.email || '-'),
-      'WhatsApp: ' + (d.telefono || '-')
-    ];
-    if (evaluation) {
-      lines.push('Perfil: ' + evaluation.orientTitle + ' · ' + evaluation.persona[0]);
-      lines.push('Puesto: ' + d.puesto + ' (' + d.sector + ')');
-      lines.push('Cantón: ' + d.canton + ' · Permiso: ' + d.permiso);
-      lines.push('Idiomas: ' + LANGS.map(function (l) { return l[0].toUpperCase() + ' ' + LEVELS[d.langs[l[0]]]; }).join(', '));
-    }
-    return lines.join('\n');
-  }
-
-  async function confirmOrder() {
-    const d = readForm();
-    const btn = $('#jbConfirm');
-    btn.disabled = true;
-    const text = summaryText(d);
-    let sent = false;
-
-    if (SERVICIO_CONFIG.formEndpoint) {
-      try {
-        const fd = new FormData();
-        fd.append('resumen', text);
-        fd.append('email', d.email);
-        fd.append('nombre', d.nombre);
-        fd.append('datos', JSON.stringify(Object.assign({}, d, { cv: d.cv ? d.cv.name : null, evaluacion: evaluation })));
-        if (d.cv) fd.append('cv', d.cv);
-        const r = await fetch(SERVICIO_CONFIG.formEndpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-        sent = r.ok;
-      } catch (_) { sent = false; }
-    }
-
-    let title = '¡Solicitud enviada!';
-    let msg = 'Gracias' + (d.nombre ? ', ' + d.nombre : '') + '. Hernán revisa tu caso y te escribe a ' + (d.email || 'tu email') + ' para preparar tus documentos.';
-
-    if (!sent && SERVICIO_CONFIG.whatsapp) {
-      window.open('https://wa.me/' + SERVICIO_CONFIG.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
-      msg = 'Se ha abierto WhatsApp con tu solicitud ya escrita: solo tienes que pulsar Enviar.' + (d.cv ? ' Adjunta allí también tu CV.' : '');
-    } else if (!sent && SERVICIO_CONFIG.email) {
-      location.href = 'mailto:' + SERVICIO_CONFIG.email + '?subject=' + encodeURIComponent('Solicitud ' + SERVICIO_CONFIG.brand) + '&body=' + encodeURIComponent(text);
-      msg = 'Se ha abierto tu email con la solicitud ya escrita: solo tienes que enviarla.' + (d.cv ? ' Adjunta también tu CV.' : '');
-    } else if (!sent) {
-      title = 'Vista previa: solicitud lista';
-      msg = 'Esta página está en modo vista previa y no ha enviado nada. Cuando se configure el WhatsApp o el email de Hernán, la solicitud le llegará directamente.';
-    }
-
-    $('#jbDoneTitle').textContent = title;
-    $('#jbDoneText').textContent = msg;
-    $('#jbOrderGrid').style.display = 'none';
-    $('#jbDone').classList.add('is-visible');
-    btn.disabled = false;
-    retranslate();
+  function setupGenerator() {
+    $('#jbToPacks').addEventListener('click', function (e) { e.preventDefault(); generate(); });
+    $('#jbRegen').addEventListener('click', generate);
+    $('#jbPdf').addEventListener('click', function () {
+      document.body.classList.add('jb-printing');
+      try { window.print(); } catch (_) { /* algunos visores no permiten imprimir */ }
+      setTimeout(function () { document.body.classList.remove('jb-printing'); }, 500);
+    });
+    $('#jbPhoto').addEventListener('change', function () {
+      const f = this.files[0];
+      if (!f) return;
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = URL.createObjectURL(f);
+      $$('.jb-photo').forEach(function (b) { b.innerHTML = '<img src="' + photoUrl + '" alt="">'; });
+    });
+    $('#jbDocs').addEventListener('click', function (e) {
+      if (e.target.closest('.jb-photo')) { e.preventDefault(); $('#jbPhoto').click(); }
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -499,19 +664,7 @@ const SERVICIO_CONFIG = {
     /* Avanzar con Enter en los campos de texto */
     $('#jbForm').addEventListener('submit', function (e) { e.preventDefault(); $('#jbNext').click(); });
 
-    $('#jbRequest').addEventListener('click', renderOrder);
-    $('#jbToPacks').addEventListener('click', function (e) { e.preventDefault(); renderOrder(); });
-    $('#jbConfirm').addEventListener('click', confirmOrder);
-
-    if (SERVICIO_CONFIG.whatsapp) {
-      const a = document.createElement('a');
-      a.className = 'jb-btn jb-btn-green';
-      a.href = 'https://wa.me/' + SERVICIO_CONFIG.whatsapp;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = '💬 WhatsApp';
-      $('#jbContact').appendChild(a);
-    }
+    setupGenerator();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
