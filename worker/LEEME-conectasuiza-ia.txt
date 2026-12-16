@@ -1,0 +1,23 @@
+CONECTASUIZA · Cómo conectar la IA gratuita (Cloudflare Workers AI)
+====================================================================
+
+No hace falta ninguna clave ni tarjeta. Solo una cuenta gratis de Cloudflare.
+Plan gratuito: 10.000 "neurons" al día (se reinicia a la 1:00 hora suiza).
+Cloudflare no usa los datos para entrenar y este Worker no guarda nada.
+
+1. Crea una cuenta gratis en https://dash.cloudflare.com/sign-up
+2. En el panel: Compute (Workers) > Workers & Pages > Create > "Start with Hello World".
+   Nombre: conectasuiza-ia  >  Deploy.
+3. Pulsa "Edit code", borra todo, pega el contenido de conectasuiza-ia.js y pulsa Deploy.
+4. Vuelve al Worker > Settings > Bindings > Add > Workers AI.
+   Variable name: AI  >  Save.
+5. Copia la dirección del Worker (algo como https://conectasuiza-ia.TU-NOMBRE.workers.dev).
+6. En js/conectasuiza.js, al principio, pon esa dirección en aiEndpoint:
+     aiEndpoint: 'https://conectasuiza-ia.TU-NOMBRE.workers.dev'
+   Sube el cambio a GitHub. Listo: la web ya escribe CVs con IA.
+
+Opcional (recomendado): límite por visitante para que nadie gaste el cupo diario.
+  Settings > Bindings > Add > Rate limiting. Variable name: LIMITER, 5 peticiones cada 60 segundos.
+
+Para probar desde otra web (por ejemplo en local), añade su dirección en ALLOWED_ORIGINS
+al principio de conectasuiza-ia.js.

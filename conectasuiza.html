@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style id="stable-page-paint">
+  @view-transition { navigation: none; }
+  html.page-preparing { background: #071a28; }
+  html.page-preparing body { opacity: 0; animation: page-paint-fallback 0s 4s forwards; }
+  @keyframes page-paint-fallback { to { opacity: 1; } }
+  </style>
+  <script id="stable-page-paint-init">
+  (function () {
+    var root = document.documentElement;
+    root.classList.add('page-preparing');
+    function reveal() { root.classList.remove('page-preparing'); }
+    document.addEventListener('DOMContentLoaded', function () {
+      requestAnimationFrame(function () { requestAnimationFrame(reveal); });
+    }, { once: true });
+    window.addEventListener('pageshow', reveal);
+    window.setTimeout(reveal, 4000);
+  }());
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConectaSuiza · Todos con Hernán</title>
+  <meta name="description" content="Análisis gratuito de tu perfil laboral y documentos de candidatura según el estándar suizo: CV, carta de motivación, rangos salariales y estrategia. Un servicio de Todos con Hernán: más de 26 años de experiencia en Suiza al servicio de la comunidad hispanohablante.">
+  <meta property="og:title" content="ConectaSuiza · Todos con Hernán">
+  <meta property="og:description" content="Análisis gratuito de tu perfil y documentos según el estándar suizo. CV, carta de motivación y estrategia de búsqueda.">
+  <meta property="og:image" content="https://www.todosconhernan.com/img/imagelinkweb.png">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="css/language-selector.css">
+  <link rel="stylesheet" href="css/site-enhancements.css">
+  <link rel="stylesheet" href="css/conectasuiza.css">
+</head>
+
+<body>
+
+  <main>
+
+    <!-- ===================================================
+         HERO
+         =================================================== -->
+  <div class="jb-bg" aria-hidden="true"></div>
+    <div class="jb-heroband">
+    <section class="jb-wrap jb-hero">
+      <img class="jb-banner" src="img/conectasuiza-banner.jpg" alt="ConectaSuiza · Talento, CV, empleo y oportunidades · Todos con Hernán" width="1600" height="759">
+      <div class="jb-glass jb-hero-text">
+        <span class="jb-kicker">🇨🇭 Todos con Hernán · <span data-brand>ConectaSuiza</span></span>
+        <h1>Tu CV suizo, <span>gratis y al momento</span></h1>
+        <p class="jb-lead">
+          Responde unas preguntas y nuestra inteligencia artificial te escribe el CV y la carta de motivación
+          según el estándar suizo, en alemán o en español. Los ves en pantalla, los retocas y los descargas en PDF.
+          Sin coste, sin registro y sin esperas.
+        </p>
+        <div class="jb-hero-actions">
+          <a class="jb-btn jb-btn-red" href="#profiling">Crear mi CV gratis →</a>
+          <a class="jb-btn jb-btn-ghost" href="#gratis">Qué recibes</a>
+        </div>
+        <div class="jb-trust">
+          <span>🎁 <b>100% gratis</b></span>
+          <span>⏱️ <b>5 minutos</b></span>
+          <span>🇪🇸 🇩🇪 <b>Español y alemán</b></span>
+          <span>🔒 <b>No guardamos</b> tus datos</span>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- ===================================================
+         PARA QUIÉN
+         =================================================== -->
+    <section class="jb-wrap jb-section jb-glass jb-block" id="para-quien">
+      <h2>¿Para quién es <span data-brand>ConectaSuiza</span>?</h2>
+      <p class="jb-sub">Da igual si buscas un puesto operativo o una posición directiva: tenemos la estrategia adecuada para ti.</p>
+      <div class="jb-grid3">
+        <article class="jb-card">
+          <div class="jb-ico">🧳</div>
+          <h3>Acabas de llegar</h3>
+          <p>Eres nuevo/a en Suiza y no sabes por dónde empezar: qué documentos piden, cómo se escribe un CV aquí ni dónde buscar.</p>
+        </article>
+        <article class="jb-card">
+          <div class="jb-ico">📭</div>
+          <h3>Solo recibes rechazos</h3>
+          <p>Ya vives aquí y envías candidaturas, pero no te llaman. Casi siempre hay algo en tus documentos o en tu estrategia que se puede corregir.</p>
+        </article>
+        <article class="jb-card">
+          <div class="jb-ico">📈</div>
+          <h3>Quieres crecer</h3>
+          <p>Tienes trabajo, pero quieres ganar más o dar el salto a un puesto de responsabilidad. Te orientamos con salarios reales y empresas concretas.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         CÓMO FUNCIONA
+         =================================================== -->
+    <section class="jb-wrap jb-section jb-glass jb-block" id="como-funciona">
+      <h2>Así de <span>fácil</span></h2>
+      <p class="jb-sub">Todo el proceso es gratis y sin compromiso.</p>
+      <ol class="jb-steps">
+        <li><b>Profiling gratis</b>Respondes unas preguntas en español o alemán.</li>
+        <li><b>Evaluación al momento</b>Ves tu orientación y los puntos débiles en pantalla.</li>
+        <li><b>La IA escribe</b>Tu CV y tu carta según el estándar suizo.</li>
+        <li><b>Lo retocas</b>Todo el texto se puede editar en pantalla.</li>
+        <li><b>Añade tu foto</b>Como se espera en Suiza.</li>
+        <li><b>Descargas el PDF</b>Listo para enviar.</li>
+      </ol>
+    </section>
+
+    <!-- ===================================================
+         PROFILING (ASISTENTE POR PASOS)
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="profiling">
+      <h2>Tu análisis <span>gratis</span></h2>
+      <p class="jb-sub">Seis pasos cortos. Al terminar ves tu evaluación en esta misma página, sin esperas.</p>
+
+      <form class="jb-panel jb-wizard" id="jbForm" novalidate>
+        <div class="jb-wizard-head">
+          <div class="jb-row">
+            <strong id="jbStepTitle">Tu situación</strong>
+            <small>Paso <span id="jbStepNum">1</span> de <span id="jbStepTotal">6</span></small>
+          </div>
+          <div class="jb-progress" aria-hidden="true"><i id="jbBar"></i></div>
+        </div>
+
+        <!-- PASO 1 · SITUACIÓN -->
+        <fieldset class="jb-step is-active" data-title="Tu situación" style="border:0;margin:0">
+          <h3>¿En qué punto estás?</h3>
+          <p class="jb-hint">Elige la opción que mejor te describe.</p>
+          <div class="jb-choices" data-required="situacion">
+            <label class="jb-choice"><input type="radio" name="situacion" value="nuevo"><span><em>🧳</em><b>Soy nuevo/a en Suiza</b>Llegué hace poco o estoy a punto de llegar.</span></label>
+            <label class="jb-choice"><input type="radio" name="situacion" value="rechazos"><span><em>📭</em><b>Busco y no me llaman</b>Envío candidaturas pero recibo rechazos o silencio.</span></label>
+            <label class="jb-choice"><input type="radio" name="situacion" value="crecer"><span><em>📈</em><b>Quiero crecer</b>Tengo trabajo, pero quiero ganar más o subir de nivel.</span></label>
+            <label class="jb-choice"><input type="radio" name="situacion" value="extranjero"><span><em>✈️</em><b>Aún vivo fuera</b>Quiero preparar mi salto a Suiza desde mi país.</span></label>
+          </div>
+          <p class="jb-error" data-error-for="situacion"></p>
+
+          <div class="jb-fields" style="margin-top:22px">
+            <div class="jb-field">
+              <label for="jbCanton">¿Dónde buscas trabajo?</label>
+              <select class="jb-select" id="jbCanton" name="canton" required>
+                <option value="">Elige un cantón o región</option>
+                <optgroup label="Zona alemana">
+                  <option value="ZH">Zúrich</option><option value="BE">Berna</option><option value="BS">Basilea</option>
+                  <option value="LU">Lucerna</option><option value="SG">San Galo</option><option value="AG">Argovia</option>
+                  <option value="TG">Turgovia</option><option value="ZG">Zug</option><option value="SO">Soleura</option>
+                  <option value="GR">Grisones</option><option value="SZ">Schwyz</option><option value="OTRO_DE">Otro cantón alemán</option>
+                </optgroup>
+                <optgroup label="Zona francesa">
+                  <option value="GE">Ginebra</option><option value="VD">Vaud</option><option value="NE">Neuchâtel</option>
+                  <option value="FR">Friburgo</option><option value="VS">Valais</option><option value="JU">Jura</option>
+                </optgroup>
+                <optgroup label="Zona italiana">
+                  <option value="TI">Tesino</option>
+                </optgroup>
+                <option value="TODA">Toda Suiza / aún no lo sé</option>
+              </select>
+              <p class="jb-error" data-error-for="canton"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbPermiso">Permiso de residencia</label>
+              <select class="jb-select" id="jbPermiso" name="permiso" required>
+                <option value="">Elige una opción</option>
+                <option value="CH">Nacionalidad suiza</option>
+                <option value="C">Permiso C</option>
+                <option value="B">Permiso B</option>
+                <option value="L">Permiso L</option>
+                <option value="G">Permiso G (fronterizo)</option>
+                <option value="F_N">Permiso F / N</option>
+                <option value="UE_SIN">Ciudadano/a UE/EFTA, aún sin permiso</option>
+                <option value="NO_UE">Fuera de la UE, sin permiso</option>
+              </select>
+              <p class="jb-error" data-error-for="permiso"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- PASO 2 · IDIOMAS -->
+        <fieldset class="jb-step" data-title="Idiomas" style="border:0;margin:0">
+          <h3>¿Qué idiomas hablas?</h3>
+          <p class="jb-hint">Sé honesto/a: en Suiza el idioma decide más candidaturas que el currículum. Marca tu nivel en cada uno.</p>
+          <div class="jb-langs" id="jbLangs"></div>
+          <p class="jb-error" data-error-for="idiomas"></p>
+        </fieldset>
+
+        <!-- PASO 3 · EXPERIENCIA -->
+        <fieldset class="jb-step" data-title="Experiencia" style="border:0;margin:0">
+          <h3>Tu experiencia</h3>
+          <p class="jb-hint">Con esto vemos si encajas mejor en puestos operativos o directivos.</p>
+          <div class="jb-fields">
+            <div class="jb-field">
+              <label for="jbSector">Sector o profesión</label>
+              <select class="jb-select" id="jbSector" name="sector" required>
+                <option value="">Elige un sector</option>
+                <option>Gastronomía y hostelería</option>
+                <option>Limpieza y mantenimiento</option>
+                <option>Construcción y oficios</option>
+                <option>Logística y transporte</option>
+                <option>Salud y cuidados</option>
+                <option>Comercio y ventas</option>
+                <option>Administración y finanzas</option>
+                <option>Tecnología e informática</option>
+                <option>Ingeniería e industria</option>
+                <option>Educación y social</option>
+                <option>Marketing y comunicación</option>
+                <option>Otro</option>
+              </select>
+              <p class="jb-error" data-error-for="sector"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbPuesto">Puesto que buscas</label>
+              <input class="jb-input" id="jbPuesto" name="puesto" placeholder="Ej.: cocinero/a, enfermero/a, jefe/a de proyecto" required>
+              <p class="jb-error" data-error-for="puesto"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbAnios">Años de experiencia en tu campo</label>
+              <select class="jb-select" id="jbAnios" name="anios" required>
+                <option value="">Elige</option>
+                <option value="0">Menos de 1 año</option>
+                <option value="2">1 a 3 años</option>
+                <option value="5">4 a 7 años</option>
+                <option value="10">8 a 14 años</option>
+                <option value="16">15 años o más</option>
+              </select>
+              <p class="jb-error" data-error-for="anios"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbSuiza">De ellos, ¿cuántos en Suiza?</label>
+              <select class="jb-select" id="jbSuiza" name="aniosSuiza" required>
+                <option value="">Elige</option>
+                <option value="0">Ninguno todavía</option>
+                <option value="1">Menos de 2 años</option>
+                <option value="3">2 a 5 años</option>
+                <option value="6">Más de 5 años</option>
+              </select>
+              <p class="jb-error" data-error-for="aniosSuiza"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbEquipo">¿Has dirigido personas?</label>
+              <select class="jb-select" id="jbEquipo" name="equipo" required>
+                <option value="">Elige</option>
+                <option value="0">No</option>
+                <option value="1">Sí, de forma puntual o como suplente</option>
+                <option value="2">Sí, un equipo de hasta 10 personas</option>
+                <option value="3">Sí, más de 10 personas o varios equipos</option>
+              </select>
+              <p class="jb-error" data-error-for="equipo"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbFormacion">Formación más alta</label>
+              <select class="jb-select" id="jbFormacion" name="formacion" required>
+                <option value="">Elige</option>
+                <option value="0">Escolar / sin título</option>
+                <option value="1">Formación profesional (FP, EFZ, oficio)</option>
+                <option value="2">Técnico superior / Fachhochschule</option>
+                <option value="3">Universidad (grado)</option>
+                <option value="4">Máster o doctorado</option>
+              </select>
+              <p class="jb-error" data-error-for="formacion"></p>
+            </div>
+            <div class="jb-field full">
+              <label for="jbReconocido">¿Tu título está reconocido en Suiza?</label>
+              <select class="jb-select" id="jbReconocido" name="reconocido" required>
+                <option value="">Elige</option>
+                <option value="si">Sí, ya está reconocido o es suizo</option>
+                <option value="tramite">Está en trámite</option>
+                <option value="no">No / no sé si lo necesito</option>
+              </select>
+              <p class="jb-error" data-error-for="reconocido"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- PASO 4 · PERSONALIDAD -->
+        <fieldset class="jb-step" data-title="Personalidad" style="border:0;margin:0">
+          <h3>¿Cómo trabajas?</h3>
+          <p class="jb-hint">Seis pares rápidos. Marca el círculo más cerca de la frase con la que te identificas. No hay respuestas buenas ni malas.</p>
+          <div class="jb-pairs" id="jbPairs"></div>
+          <p class="jb-error" data-error-for="personalidad"></p>
+        </fieldset>
+
+        <!-- PASO 5 · DOCUMENTOS -->
+        <fieldset class="jb-step" data-title="Tus documentos" style="border:0;margin:0">
+          <h3>Tus documentos actuales</h3>
+          <p class="jb-hint">Así detectamos dónde cojean. Si tienes tu CV a mano, súbelo: Hernán trabajará con material real.</p>
+          <div class="jb-fields">
+            <div class="jb-field full">
+              <span class="jb-legend">¿Qué tienes ya preparado? <span class="opt">(marca todo lo que tengas)</span></span>
+              <div class="jb-choices" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+                <label class="jb-choice"><input type="checkbox" name="docs" value="cv"><span><b>CV</b>Currículum actual</span></label>
+                <label class="jb-choice"><input type="checkbox" name="docs" value="foto"><span><b>Foto profesional</b>En el CV</span></label>
+                <label class="jb-choice"><input type="checkbox" name="docs" value="carta"><span><b>Carta de motivación</b>Motivationsschreiben</span></label>
+                <label class="jb-choice"><input type="checkbox" name="docs" value="zeugnis"><span><b>Certificados de trabajo</b>Arbeitszeugnisse / referencias</span></label>
+                <label class="jb-choice"><input type="checkbox" name="docs" value="linkedin"><span><b>LinkedIn</b>Perfil actualizado</span></label>
+              </div>
+            </div>
+            <div class="jb-field">
+              <label for="jbPaginas">¿Cuántas páginas tiene tu CV?</label>
+              <select class="jb-select" id="jbPaginas" name="paginas">
+                <option value="">No tengo CV</option>
+                <option value="1">1 página</option>
+                <option value="2">2 páginas</option>
+                <option value="3">3 o más páginas</option>
+              </select>
+            </div>
+            <div class="jb-field">
+              <label for="jbCandidaturas">Candidaturas enviadas en los últimos 3 meses</label>
+              <select class="jb-select" id="jbCandidaturas" name="candidaturas">
+                <option value="0">Ninguna</option>
+                <option value="5">1 a 10</option>
+                <option value="20">11 a 30</option>
+                <option value="40">Más de 30</option>
+              </select>
+            </div>
+            <div class="jb-field">
+              <label for="jbEntrevistas">¿Y cuántas entrevistas conseguiste?</label>
+              <select class="jb-select" id="jbEntrevistas" name="entrevistas">
+                <option value="0">Ninguna</option>
+                <option value="1">1 o 2</option>
+                <option value="3">3 o más</option>
+              </select>
+            </div>
+            <div class="jb-field">
+              <label for="jbSalario">Salario bruto anual que te gustaría <span class="opt">(CHF, opcional)</span></label>
+              <input class="jb-input" id="jbSalario" name="salario" inputmode="numeric" placeholder="Ej.: 65000">
+            </div>
+            <div class="jb-field full">
+              <span class="jb-legend">Sube tu CV actual <span class="opt">(opcional · PDF · máx. 8 MB)</span></span>
+              <label class="jb-drop" id="jbDrop">
+                <input type="file" id="jbCv" name="cv" accept=".pdf,application/pdf">
+                <span style="font-size:30px">📄</span>
+                <b>Arrastra tu CV aquí o pulsa para elegirlo</b>
+                <span>La IA lo lee para escribir tu nuevo CV.</span>
+              </label>
+              <div class="jb-file" id="jbFileName"></div>
+              <p class="jb-error" data-error-for="cv"></p>
+            </div>
+            <div class="jb-field full">
+              <label for="jbExperiencia">Tu experiencia y formación <span class="opt">(si no subes CV, o para añadir algo)</span></label>
+              <textarea class="jb-textarea" id="jbExperiencia" name="experiencia" rows="6" placeholder="Ej.:&#10;2019–2024 · Cocinero en Restaurante Sol, Madrid: menú diario para 120 personas, equipo de 4.&#10;2016–2019 · Ayudante de cocina en Hotel Mar, Valencia.&#10;2015 · Técnico en Cocina y Gastronomía, IES La Fuente."></textarea>
+              <p class="jb-error" data-error-for="experiencia"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- PASO 6 · CONTACTO -->
+        <fieldset class="jb-step" data-title="Tus datos" style="border:0;margin:0">
+          <h3>¿A quién le mostramos el resultado?</h3>
+          <p class="jb-hint">Tu evaluación aparece al instante en pantalla. Con estos datos Hernán puede contactarte para preparar tus documentos.</p>
+          <div class="jb-fields">
+            <div class="jb-field">
+              <label for="jbNombre">Nombre</label>
+              <input class="jb-input" id="jbNombre" name="nombre" autocomplete="given-name" required>
+              <p class="jb-error" data-error-for="nombre"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbEmail">Email</label>
+              <input class="jb-input" id="jbEmail" name="email" type="email" autocomplete="email" required>
+              <p class="jb-error" data-error-for="email"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbTel">WhatsApp <span class="opt">(opcional)</span></label>
+              <input class="jb-input" id="jbTel" name="telefono" type="tel" autocomplete="tel" placeholder="+41 …">
+            </div>
+            <div class="jb-field">
+              <label for="jbIdiomaDocs">Idioma de tus documentos</label>
+              <select class="jb-select" id="jbIdiomaDocs" name="idiomaDocs">
+                <option value="de">Alemán</option>
+                <option value="es">Español</option>
+                <option value="fr">Francés</option>
+                <option value="en">Inglés</option>
+              </select>
+            </div>
+            <div class="jb-field full">
+              <label class="jb-check">
+                <input type="checkbox" name="privacidad" id="jbPrivacidad" required>
+                <span>Acepto la <a href="privacidad.html" target="_blank">política de privacidad</a>. Mis datos se envían a un servicio de inteligencia artificial solo para escribir mis documentos y no se guardan.</span>
+              </label>
+              <p class="jb-error" data-error-for="privacidad"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="jb-nav">
+          <button type="button" class="jb-btn jb-btn-ghost" id="jbPrev">← Atrás</button>
+          <button type="button" class="jb-btn jb-btn-red" id="jbNext">Siguiente →</button>
+        </div>
+      </form>
+
+      <!-- ===================================================
+           RESULTADO
+           =================================================== -->
+      <div class="jb-result jb-panel" id="jbResult" aria-live="polite">
+        <div class="jb-result-top">
+          <div class="jb-orient">
+            <small>Tu evaluación gratuita · <span data-brand>ConectaSuiza</span></small>
+            <h3 id="jbOrientTitle">Perfil operativo</h3>
+            <p id="jbOrientText"></p>
+            <div class="jb-meter">
+              <div class="jb-row"><span>Operativo</span><span>Mando medio</span><span>Directivo</span></div>
+              <div class="jb-track"><b id="jbOrientDot" style="left:0%"></b></div>
+            </div>
+            <p id="jbPersona" style="margin-top:18px"></p>
+          </div>
+          <div class="jb-scores" id="jbScores"></div>
+        </div>
+        <div class="jb-findings">
+          <div class="jb-weak">
+            <h4>Dónde cojean probablemente tus candidaturas</h4>
+            <ul id="jbWeak"></ul>
+          </div>
+          <div class="jb-strong">
+            <h4>Lo que ya juega a tu favor</h4>
+            <ul id="jbStrong"></ul>
+          </div>
+        </div>
+        <p style="margin-top:20px;text-align:center">
+          <a class="jb-btn jb-btn-red" href="#generar" id="jbToPacks">Crear mi CV y mi carta con IA →</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         GENERADOR CON IA
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="generar" hidden>
+      <div class="jb-panel jb-gen-head">
+        <div>
+          <h2>Tu CV y tu carta</h2>
+          <p class="jb-hint" id="jbGenNote">Revisa el texto: puedes hacer clic en cualquier parte y cambiarlo. Añade tu foto y descarga el PDF.</p>
+        </div>
+        <div class="jb-gen-actions">
+          <label class="jb-btn jb-btn-ghost">📷 Añadir foto<input type="file" id="jbPhoto" accept="image/*" hidden></label>
+          <button type="button" class="jb-btn jb-btn-ghost" id="jbRegen">↻ Volver a generar</button>
+          <button type="button" class="jb-btn jb-btn-red" id="jbPdf">⬇ Descargar PDF</button>
+        </div>
+      </div>
+      <div class="jb-loading" id="jbLoading" hidden>
+        <div class="jb-spinner" aria-hidden="true"></div>
+        <p><b>La IA está escribiendo tu CV y tu carta…</b><br>Suele tardar menos de un minuto.</p>
+      </div>
+      <p class="jb-gen-error" id="jbGenError" hidden></p>
+      <div class="jb-docs" id="jbDocs"></div>
+    </section>
+
+    <!-- ===================================================
+         LO QUE RECIBES (GRATIS)
+         =================================================== -->
+    <section class="jb-wrap jb-section jb-glass jb-block" id="gratis">
+      <h2>Lo que recibes, <span>gratis</span></h2>
+      <p class="jb-sub">Un servicio de Todos con Hernán para la comunidad hispanohablante en Suiza. Sin precios, sin letra pequeña.</p>
+      <div class="jb-grid3">
+        <article class="jb-card">
+          <div class="jb-ico">📄</div>
+          <h3>CV según el estándar suizo</h3>
+          <p>Claro, en 1 o 2 páginas, con el formato y la foto que esperan las empresas suizas. Descárgalo en PDF.</p>
+        </article>
+        <article class="jb-card">
+          <div class="jb-ico">✉️</div>
+          <h3>Carta de motivación</h3>
+          <p>Una carta personalizada que cuenta lo que te hace diferente, lista para adaptar a cada oferta.</p>
+        </article>
+        <article class="jb-card">
+          <div class="jb-ico">🧭</div>
+          <h3>Tu evaluación</h3>
+          <p>Hacia qué puestos apuntar, qué mejorar primero y dónde cojean hoy tus candidaturas.</p>
+        </article>
+      </div>
+      <p style="margin:26px 0 0;text-align:center">
+        <a class="jb-btn jb-btn-red" href="#profiling">Crear mi CV gratis →</a>
+      </p>
+    </section>
+
+    <!-- ===================================================
+         POR QUÉ
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="por-que">
+      <div class="jb-panel jb-story">
+        <img src="img/HernanManager.png" alt="Hernán, fundador de Todos con Hernán" width="1086" height="1448" loading="lazy">
+        <div>
+          <h2>Con Hernán <span>a tu lado</span></h2>
+          <p>
+            Más de 26 años en Suiza y el compromiso de Todos con Hernán con la comunidad hispanohablante,
+            ahora aplicados a lo más difícil al empezar: conseguir trabajo. La inteligencia artificial de
+            <span data-brand>ConectaSuiza</span> sigue las pautas del mercado suizo que Hernán conoce de primera mano.
+          </p>
+          <p><a class="jb-btn jb-btn-ghost" href="hernan.html">Conoce a Hernán →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIOS: se añadirán cuando haya opiniones reales de clientes de ConectaSuiza. -->
+
+    <!-- ===================================================
+         PREGUNTAS FRECUENTES
+         =================================================== -->
+    <section class="jb-wrap jb-section jb-glass jb-block" id="faq">
+      <h2>Preguntas <span>frecuentes</span></h2>
+      <div class="jb-faq">
+        <details><summary>¿Necesito saber alemán?</summary><p>No. Haces el análisis en tu idioma y tus documentos se preparan en alemán (o en el idioma de la región donde buscas), según el estándar suizo. Si lo necesitas, también en español.</p></details>
+        <details><summary>¿De verdad es gratis?</summary><p>Sí. <span data-brand>ConectaSuiza</span> es un servicio gratuito de Todos con Hernán: el análisis, el CV, la carta y la orientación no tienen ningún coste ni compromiso.</p></details>
+        <details><summary>¿Y si no me convence lo que escribe la IA?</summary><p>Todo el texto se puede editar directamente en pantalla, y puedes volver a generarlo las veces que quieras.</p></details>
+        <details><summary>¿Qué pasa con mis datos?</summary><p>Tus respuestas y tu CV se envían a un servicio de inteligencia artificial (Cloudflare Workers AI) solo para escribir tus documentos. No los guardamos en ningún servidor y Cloudflare no los usa para entrenar sus modelos. El resultado queda solo en tu navegador.</p></details>
+        <details><summary>¿Me garantizáis un trabajo?</summary><p>No. Ningún servicio serio puede garantizarte un trabajo o una entrevista: la decisión final es del empleador. Lo que sí te damos son unos documentos con el formato que esperan las empresas suizas, para que tus candidaturas no se descarten por la forma.</p></details>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         CIERRE
+         =================================================== -->
+    <section class="jb-wrap jb-section jb-final" style="padding-top:24px">
+      <div class="jb-panel jb-cta">
+        <h2>¿Listo/a para que <span>te llamen</span>?</h2>
+        <p class="jb-sub" style="margin:0 auto 22px">Cinco minutos, gratis, y sabrás por dónde empezar.</p>
+        <a class="jb-btn jb-btn-red" href="#profiling">Crear mi CV gratis →</a>
+        <div class="jb-contact" id="jbContact">
+          <a class="jb-btn jb-btn-ghost" href="contacto.html">✉️ Contacto</a>
+        </div>
+      </div>
+    </section>
+
+    <p class="jb-wrap jb-legal">
+      <span data-brand>ConectaSuiza</span> ayuda a optimizar tus documentos de candidatura y tu estrategia de búsqueda,
+      pero no es una agencia de colocación ni garantiza un empleo: la decisión final depende del empleador.
+      Tus datos se usan exclusivamente para generar tus documentos y no se guardan. Los textos los escribe una inteligencia artificial: revísalos antes de enviarlos.
+      Consulta la <a href="privacidad.html">política de privacidad</a>, la <a href="proteccion-datos.html">protección de datos</a>
+      y las <a href="condiciones-uso.html">condiciones de uso</a>.
+    </p>
+  </main>
+
+  <footer class="site-credits">
+    <p>© 2026 Todos con Hernán · Suiza · Todos los derechos reservados.</p>
+    <p class="developer-credit">
+      <a href="https://www.instagram.com/techantoni/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
+        Yonathan Alvarado · Full Stack Web Developer · Spain
+      </a>
+    </p>
+  </footer>
+
+  <!-- El nombre y el contacto se configuran al principio de js/conectasuiza.js -->
+  <script src="js/conectasuiza.js"></script>
+  <script src="js/site-header.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/legal-footer.js"></script>
+  <script src="js/chat-widget.js"></script>
+</body>
+</html>
