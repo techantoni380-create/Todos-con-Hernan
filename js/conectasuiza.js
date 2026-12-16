@@ -14,7 +14,7 @@ const SERVICIO_CONFIG = {
   /* Dirección del Worker de Cloudflare que escribe el CV con IA
      (ver worker/LEEME-conectasuiza-ia.txt). Vacío = modo vista previa:
      se muestra un CV de ejemplo hecho con las respuestas, sin IA. */
-  aiEndpoint: ''
+  aiEndpoint: 'https://conectasuiza-ia.techantoni380.workers.dev'
 };
 
 (function () {
