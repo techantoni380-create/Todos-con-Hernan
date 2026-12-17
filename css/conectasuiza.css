@@ -699,3 +699,4 @@ img { max-width: 100%; }
   .csm-canton, .csm.is-in .csm-canton { animation: none; opacity: 1; transform: none; }
   .csm-cloud, .csm-sun, .csm-boat { animation: none; }
 }
+.cs-scene { display: none; }
