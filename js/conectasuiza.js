@@ -938,7 +938,7 @@ const SERVICIO_CONFIG = {
     const c = oppContext(d);
     $('#jbOppCity').textContent = c.place || 'Suiza';
     const term = $('#jbTerm');
-    if (!term.dataset.touched) term.value = term.dataset.ai || c.info.kw[c.lang] || d.puesto || '';
+    if (!term.dataset.touched) term.value = (term.dataset.aiLang === c.lang && term.dataset.ai) || c.info.kw[c.lang] || d.puesto || '';
     $('#jbTermHint').textContent = 'Cámbialo por tu profesión en ' + { de: 'alemán', fr: 'francés', it: 'italiano' }[c.lang] + ' (p. ej. ' +
       { de: '"Koch", "Pflegehelferin", "Lagerist"', fr: '"cuisinier", "aide-soignante", "magasinier"', it: '"cuoco", "badante", "magazziniere"' }[c.lang] + ') y los enlaces se actualizan.';
     renderTalento(d);
@@ -959,6 +959,7 @@ const SERVICIO_CONFIG = {
     const titular = out && out.cv && out.cv.titular;
     if (titular && !out.demo && (out.idioma || d.idiomaDocs) === c.lang && !$('#jbTerm').dataset.touched) {
       $('#jbTerm').value = $('#jbTerm').dataset.ai = titular.split(/[|,·(]/)[0].trim().slice(0, 60);
+      $('#jbTerm').dataset.aiLang = c.lang;
       renderPortals(d);
     }
   }
