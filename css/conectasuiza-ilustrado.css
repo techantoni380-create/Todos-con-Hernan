@@ -217,3 +217,21 @@ h1, h2, h3, .jb-section h2 { color: var(--text); text-shadow: none !important; }
   .cs-tram2 { translate: 380px 0; }
   .cs-tram-strip { translate: 600px 0; }
 }
+
+/* Panel del cantón en claro (contraste legible) */
+.csm-panel { background: rgba(255,255,255,.97); color: var(--text); border: 1px solid var(--edge); box-shadow: 0 24px 60px rgba(19,41,61,.22); }
+.csm-panel h3, .csm-panel h4, .csm-srow b { color: var(--text); }
+.csm-head small { color: var(--red); }
+.csm-head p, .csm-sect, .csm-srow { color: #3d5466; }
+.csm-head p b, .csm-sect b { color: var(--text); }
+.csm-sal { background: #f4f8fb; border: 1px solid var(--edge); }
+.csm-sbar { background: #dde6ee; }
+.csm-sbar i { background: #e8a93a; }
+.csm-sbar i.csm-next { background: #2fae63; }
+.csm-sbar i.csm-low { background: #e0262d; }
+.csm-note { color: #5b6f7f; }
+.csm-links a:not(.jb-btn) { color: #1767b0; }
+.csm-close { background: #eef2f5; color: var(--text); }
+.csm-flag { filter: drop-shadow(0 4px 8px rgba(19,41,61,.25)); }
+/* % de compatibilidad legible sobre blanco */
+body { --pct-hi: #1f8a4c; --pct-mid: #b7791f; --pct-lo: #c81e25; }
