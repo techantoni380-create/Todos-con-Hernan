@@ -613,3 +613,4 @@ img { max-width: 100%; }
 .jb-opps-intro { margin: 0 0 14px; padding: 10px 16px; border-radius: 14px; background: rgba(16, 38, 56, .55); backdrop-filter: blur(10px); text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
 @media (max-width: 560px) { .jb-agencies { grid-template-columns: 1fr 1fr; } .jb-agency b { font-size: 15px; } }
 .jb-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 1000px) { .jb-grid4 { grid-template-columns: 1fr 1fr; } } @media (max-width: 560px) { .jb-grid4 { grid-template-columns: 1fr; } }
+.jb-mejorar { margin-bottom: 18px; border: 2px solid var(--gold); } .jb-mejorar h3 { margin-top: 0; color: var(--gold); }

@@ -896,6 +896,37 @@ const SERVICIO_CONFIG = {
     $('#jbTalento').innerHTML = html.join('');
   }
 
+  /* Para quien ya trabaja: salario de referencia y cómo subir de nivel. */
+  const SALARIUM = 'https://www.bfs.admin.ch/bfs/fr/home/statistiques/travail-remuneration/salaires-revenus-cout-travail/niveau-salaires-suisse/salarium.html';
+
+  function renderMejorar(d) {
+    const box = $('#jbMejorar');
+    if (d.situacion !== 'crecer') { box.hidden = true; return; }
+    const c = oppContext(d);
+    const fr = c.lang === 'fr';
+    const roles = ROLES[d.sector] || [];
+    const scored = roles.map(function (r, i) { return { r: r, i: i, m: matchRole(d, r, c.lang) }; });
+    const fit = scored.filter(function (x) { return x.m.pct >= 60; });
+    const cur = fit.length ? fit[fit.length - 1] : scored[0];
+    const next = cur ? scored[cur.i + 1] : null;
+    const html = ['<h3>📈 Gana más o sube de nivel</h3>',
+      '<p>Antes de cambiar de trabajo o negociar, mira cuánto se paga tu profesión en tu región con la calculadora oficial del Estado: eliges región, sector, profesión, edad y años de experiencia y te da el salario de referencia.' +
+      (d.salario ? ' Tú quieres ganar <b>CHF ' + Number(d.salario).toLocaleString('de-CH') + '</b> al año: compáralo antes de tu próxima entrevista.' : '') + '</p>',
+      '<p><a class="jb-btn jb-btn-red jb-btn-sm" href="' + SALARIUM + '" target="_blank" rel="noopener">Calcular mi salario (Salarium, Oficina Federal de Estadística) →</a></p>'];
+    if (next) {
+      const term = fr ? next.r[2] : next.r[1];
+      html.push('<p><b>Tu siguiente nivel:</b> ' + escapeHtml(next.r[0]) + ' (<span data-no-translate>' + escapeHtml(term) + '</span>), ahora con un <b>' + next.m.pct + '%</b> de compatibilidad. ' +
+        escapeHtml(next.m.falta[0]) + '</p>');
+    }
+    const cert = fr ? 'brevet fédéral' : 'eidg. Fachausweis';
+    const base = cur ? (fr ? cur.r[2] : cur.r[1]) : (d.puesto || '');
+    html.push('<p>En Suiza lo que más sube el sueldo es un certificado de formación continua: el <b>' + cert + '</b> (examen profesional), una escuela superior (' + (fr ? 'ES' : 'HF') + ') o un curso de responsable de equipo. Muchos se hacen mientras trabajas y la empresa a veces los paga.</p>' +
+      '<ul class="jb-links"><li><a href="' + googleUrl(base + ' ' + cert + ' Weiterbildung') + '" target="_blank" rel="noopener">Formación continua para ' + escapeHtml(base || 'tu profesión') + ' →</a></li>' +
+      '<li><a href="' + jobsSearch(next ? (fr ? next.r[2] : next.r[1]) : base, c.place || 'Schweiz', c.lang) + '" target="_blank" rel="noopener">' + (next ? 'Ofertas del siguiente nivel' : 'Ofertas mejor pagadas de tu profesión') + ' en ' + escapeHtml(c.place || 'Suiza') + ' →</a></li></ul>');
+    box.innerHTML = html.join('');
+    box.hidden = false;
+  }
+
   function renderOpportunities(d) {
     const cities = d.destinos.length ? d.destinos : (d.ciudad ? [d.ciudad] : []);
     if (cities.indexOf(currentCity) === -1) currentCity = cities[0] || '';
@@ -909,6 +940,7 @@ const SERVICIO_CONFIG = {
     $('#jbTermHint').textContent = 'Cámbialo por tu profesión en ' + { de: 'alemán', fr: 'francés', it: 'italiano' }[c.lang] + ' (p. ej. ' +
       { de: '"Koch", "Pflegehelferin", "Lagerist"', fr: '"cuisinier", "aide-soignante", "magasinier"', it: '"cuoco", "badante", "magazziniere"' }[c.lang] + ') y los enlaces se actualizan.';
     renderTalento(d);
+    renderMejorar(d);
     renderRoles(d);
     renderPortals(d);
     renderAgencies(d);
