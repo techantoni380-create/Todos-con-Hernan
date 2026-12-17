@@ -838,7 +838,7 @@ const SERVICIO_CONFIG = {
     $('#jbRoles').innerHTML = roles.map(function (r) {
       const m = matchRole(d, r, c.lang);
       const term = c.lang === 'fr' ? r[2] : r[1];
-      const col = m.pct >= 70 ? '#4fe08a' : m.pct >= 45 ? '#f2c46d' : '#ff6b70';
+      const col = m.pct >= 70 ? 'var(--pct-hi,#4fe08a)' : m.pct >= 45 ? 'var(--pct-mid,#f2c46d)' : 'var(--pct-lo,#ff6b70)';
       return '<div class="jb-role"><div class="jb-role-top"><div><b>' + escapeHtml(r[0]) + '</b><small data-no-translate>' + escapeHtml(term) + '</small></div>' +
         '<span class="jb-pct" style="color:' + col + '">' + m.pct + '%</span></div>' +
         '<div class="jb-bar"><i style="width:' + m.pct + '%;background:' + col + '"></i></div>' +
@@ -884,7 +884,7 @@ const SERVICIO_CONFIG = {
       '<p>Lo que sabes hacer (<b>' + escapeHtml(talento) + '</b>) en Suiza se busca con estos nombres de profesión. Úsalos en tu CV y en los buscadores:</p>'];
     if (roles.length) {
       html.push('<div class="jb-tal-roles">' + roles.map(function (x) {
-        const col = x.m.pct >= 70 ? '#4fe08a' : x.m.pct >= 45 ? '#f2c46d' : '#ff6b70';
+        const col = x.m.pct >= 70 ? 'var(--pct-hi,#4fe08a)' : x.m.pct >= 45 ? 'var(--pct-mid,#f2c46d)' : 'var(--pct-lo,#ff6b70)';
         return '<div class="jb-tal-role"><span class="jb-pct" style="color:' + col + '">' + x.m.pct + '%</span><div><b>' + escapeHtml(x.r[0]) + '</b>' +
           '<small data-no-translate>' + escapeHtml(fr ? x.r[2] : x.r[1]) + '</small></div></div>';
       }).join('') + '</div><p class="jb-hint">% de compatibilidad estimado con tu perfil para cada tipo de puesto. En "3 · Empleo" ves qué te falta y las ofertas.</p>');
