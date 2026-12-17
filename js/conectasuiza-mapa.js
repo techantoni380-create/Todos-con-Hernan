@@ -59,6 +59,19 @@
     return 1;
   }
 
+  /* Escudo: dibujo de 13x13 recortado en forma de escudo, con borde blanco. */
+  const SHIELD = 'M0,0H13V7.5C13,11 9.5,12.8 6.5,13.6C3.5,12.8 0,11 0,7.5Z';
+  function shieldSvg(code) {
+    const art = (window.CS_ESCUDOS || {})[code] || '';
+    return '<path d="' + SHIELD + '" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<g clip-path="url(#csm-clip)">' + art + '</g>' +
+      '<path d="' + SHIELD + '" fill="none" stroke="#2b3a46" stroke-width=".7"/>';
+  }
+  function badge(code, x, y, s) {
+    return '<g class="csm-badge" transform="translate(' + x + ',' + y + ')"><g class="csm-shield" style="--s:' + s + '">' + shieldSvg(code) + '</g>' +
+      '<text y="' + (s * 7 + 11) + '">' + code + '</text></g>';
+  }
+
   function flagPattern(defs, code, flag) {
     const p = document.createElementNS(NS, 'pattern');
     p.setAttribute('id', 'csf-' + code);
@@ -140,7 +153,7 @@
     const panel = $('#csmPanel');
     panel.innerHTML =
       '<button type="button" class="csm-close" aria-label="Cerrar">×</button>' +
-      '<div class="csm-head"><svg class="csm-flag" viewBox="0 0 1 1" aria-hidden="true"><rect width="1" height="1" fill="url(#csf-' + code + ')"/></svg>' +
+      '<div class="csm-head"><svg class="csm-flag" viewBox="-1.5 -1.5 16 17" aria-hidden="true">' + shieldSvg(code) + '</svg>' +
       '<div><small data-no-translate>' + code + '</small><h3>' + esc(c[0]) + '</h3><p>Capital: <b data-no-translate>' + esc(c[1]) + '</b> · Idioma: ' + esc(c[3]) + '</p></div></div>' +
       '<p class="csm-sect"><b>Sectores que más contratan:</b> ' + esc(c[4]) + '</p>' +
       salaryHtml(code, esc) +
@@ -161,11 +174,12 @@
 
   let selected = null;
   function select(code) {
-    document.querySelectorAll('.csm-canton.is-selected').forEach(function (g) { g.classList.remove('is-selected'); });
+    document.querySelectorAll('.csm-canton.is-selected, .csm-badge.is-selected').forEach(function (g) { g.classList.remove('is-selected'); });
     selected = code;
     if (code) {
       const g = document.querySelector('.csm-canton[data-code="' + code + '"]');
       g.classList.add('is-selected');
+      document.querySelector('.csm-badge[data-code="' + code + '"]').classList.add('is-selected');
       g.parentNode.insertBefore(g, g.parentNode.querySelector('.csm-lakes'));
     }
   }
@@ -180,7 +194,8 @@
     svg.setAttribute('class', 'csm-svg');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Mapa de Suiza con sus 26 cantones');
-    svg.innerHTML = '<defs><filter id="csm-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0b2233" flood-opacity=".45"/></filter></defs>' +
+    svg.innerHTML = '<defs><filter id="csm-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0b2233" flood-opacity=".45"/></filter>' +
+      '<clipPath id="csm-clip"><path d="' + SHIELD + '"/></clipPath></defs>' +
       decor() + '<g class="csm-map" transform="translate(' + OX + ',' + OY + ')"></g>';
     const defs = svg.querySelector('defs');
     const map = svg.querySelector('.csm-map');
@@ -189,6 +204,9 @@
     lakes.setAttribute('d', geo.lakes);
     lakes.setAttribute('class', 'csm-lakes');
     map.appendChild(lakes);
+    const badges = document.createElementNS(NS, 'g');
+    badges.setAttribute('class', 'csm-badges');
+    map.appendChild(badges);
     let i = 0;
     Object.keys(geo.cantons).forEach(function (code) {
       const c = CANTONES[code];
@@ -202,21 +220,44 @@
       el.setAttribute('aria-label', c[0]);
       el.style.setProperty('--i', i++);
       const small = ['BS', 'AI', 'AR', 'ZG', 'NW', 'OW', 'GE', 'SH', 'BL'].indexOf(code) !== -1;
-      el.innerHTML = '<path d="' + g.d + '" fill="url(#csf-' + code + ')"/>' +
-        '<g class="csm-badge" transform="translate(' + (g.x + (NUDGE[code] || [0, 0])[0]) + ',' + (g.y + (NUDGE[code] || [0, 0])[1]) + ')"><circle r="' + (small ? 9 : 13) + '"/><text dy="4" font-size="' + (small ? 8 : 11) + '">' + code + '</text></g>';
-      el.addEventListener('mouseenter', function () { if (!selected && el.classList.contains('is-ready') && el.nextSibling !== lakes) map.insertBefore(el, lakes); tip.textContent = c[0] + ' · ' + c[1]; tip.classList.add('is-on'); });
+      el.innerHTML = '<path d="' + g.d + '" fill="url(#csf-' + code + ')"/>';
+      badges.insertAdjacentHTML('beforeend', badge(code, g.x + (NUDGE[code] || [0, 0])[0], g.y + (NUDGE[code] || [0, 0])[1], small ? 1.35 : 2));
+      const bd = badges.lastElementChild;
+      bd.setAttribute('data-code', code);
+      bd.style.setProperty('--i', i - 1);
+      el.addEventListener('mouseenter', function () { if (!selected && el.classList.contains('is-ready') && el.nextSibling !== lakes) map.insertBefore(el, lakes); tip.textContent = c[0] + ' · ' + c[1]; tip.classList.add('is-on'); bd.classList.add('is-hot'); });
       el.addEventListener('mousemove', function (e) {
         const r = host.getBoundingClientRect();
         tip.style.left = (e.clientX - r.left) + 'px';
         tip.style.top = (e.clientY - r.top - 14) + 'px';
       });
-      el.addEventListener('mouseleave', function () { tip.classList.remove('is-on'); if (selected) select(selected); });
+      el.addEventListener('mouseleave', function () { tip.classList.remove('is-on'); bd.classList.remove('is-hot'); if (selected) select(selected); });
       el.addEventListener('animationend', function () { el.classList.add('is-ready'); });
       el.addEventListener('click', function () { select(code); openPanel(code); });
       el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(code); openPanel(code); } });
       map.insertBefore(el, lakes);
     });
     host.insertBefore(svg, host.firstChild);
+
+    /* Leyenda con los 26 escudos: también abre el panel. */
+    const legend = document.createElement('div');
+    legend.className = 'csm-legend';
+    legend.innerHTML = Object.keys(CANTONES).map(function (code) {
+      return '<button type="button" data-code="' + code + '"><svg viewBox="-1.5 -1.5 16 17" aria-hidden="true">' + shieldSvg(code) + '</svg>' +
+        '<b data-no-translate>' + code + '</b><span>' + CANTONES[code][0] + '</span></button>';
+    }).join('');
+    legend.addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      select(b.dataset.code);
+      openPanel(b.dataset.code);
+      if (!window.matchMedia('(max-width: 820px)').matches) host.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    host.parentNode.insertBefore(legend, host.nextSibling);
+    const credit = document.createElement('p');
+    credit.className = 'csm-credit';
+    credit.innerHTML = 'Mapa: datos de swisstopo (swiss-maps). Escudos: <a href="https://github.com/nzzdev/ch-canton-symbols" target="_blank" rel="noopener">ch-canton-symbols de NZZ</a>, licencia CC BY-SA 4.0.';
+    legend.parentNode.insertBefore(credit, legend.nextSibling);
 
     /* Entrada animada cuando el mapa aparece en pantalla. */
     if ('IntersectionObserver' in window) {
