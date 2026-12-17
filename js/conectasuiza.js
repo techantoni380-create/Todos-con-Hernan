@@ -668,9 +668,11 @@ const SERVICIO_CONFIG = {
   const googleUrl = function (q) { return 'https://www.google.com/search?q=' + enc(q); };
 
   let currentCity = '';
+  let currentCanton = '';
+  const cityCanton = {};
 
   function oppContext(d) {
-    const lang = REGION[d.canton] || 'de';
+    const lang = REGION[currentCanton || d.canton] || 'de';
     const place = currentCity || d.destinos[0] || d.ciudad || (d.canton && d.canton !== 'TODA' && d.canton !== 'OTRO_DE' ? CANTON_NAME[d.canton] : '') || '';
     const info = SECTOR_INFO[d.sector] || SECTOR_INFO.Otro;
     return { lang: lang, place: place, info: info };
@@ -967,6 +969,7 @@ const SERVICIO_CONFIG = {
       const b = e.target.closest('.jb-city');
       if (!b) return;
       currentCity = b.dataset.city;
+      currentCanton = cityCanton[currentCity] || '';
       renderOpportunities(readForm());
       retranslate();
     });
@@ -1037,6 +1040,35 @@ const SERVICIO_CONFIG = {
 
     setupGenerator();
     setupOpportunities();
+
+    /* Pequeña API para el mapa interactivo (js/conectasuiza-mapa.js). */
+    window.ConectaSuiza = {
+      readForm: readForm,
+      hasResult: function () { return !$('#empresas').hidden; },
+      term: function () { return $('#jbTerm').value.trim(); },
+      jobsSearch: jobsSearch,
+      mapsUrl: mapsUrl,
+      escapeHtml: escapeHtml,
+      retranslate: retranslate,
+      useZone: function (city, canton, region) {
+        currentCity = city;
+        currentCanton = canton;
+        cityCanton[city] = canton;
+        if (!$('#empresas').hidden) {
+          const d = readForm();
+          if (d.destinos.indexOf(city) === -1 && d.ciudad !== city) $('#jbDestino').value = (d.destinos.length ? d.destinos.join(', ') : d.ciudad) + ', ' + city;
+          renderOpportunities(readForm());
+          retranslate();
+          $('#empresas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          $('#jbCiudad').value = $('#jbCiudad').value || '';
+          $('#jbDestino').value = city;
+          if (region && $('#jbCanton').querySelector('option[value="' + canton + '"]')) $('#jbCanton').value = canton;
+          else if (region) $('#jbCanton').value = region === 'fr' ? 'VD' : region === 'it' ? 'TI' : 'OTRO_DE';
+          $('#profiling').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
