@@ -1,0 +1,219 @@
+/* ==========================================================================
+   CONECTASUIZA · Tema "ilustración suiza"
+   Se carga DESPUÉS de conectasuiza.css y lo convierte en un diseño claro,
+   plano y moderno, en el estilo del mapa: cielo, casas de colores, montañas.
+   Para volver al diseño anterior basta con quitar este <link>.
+   ========================================================================== */
+
+:root {
+  --red: #e0262d;
+  --red2: #c21d24;
+  --gold: #c98a00;
+  --green: #1f9d55;
+  --text: #13293d;
+  --soft: #3d5468;
+  --muted: #6b8090;
+  --glass: #ffffff;
+  --glass2: #f4f8fb;
+  --edge: rgba(19, 41, 61, .09);
+  --edge2: rgba(19, 41, 61, .16);
+  --field: #f6f9fb;
+  --radius: 28px;
+  --shadow: 0 18px 44px rgba(31, 72, 105, .13);
+  --sky: #5fb3e8;
+  --cream: #f6efdd;
+}
+
+html, body { background: var(--cream); color: var(--text); }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+/* Fondo: cielo suave arriba, papel crema abajo (sin foto) */
+.jb-bg { background: linear-gradient(180deg, #cfe9f8 0, #e9f3f6 340px, var(--cream) 900px); }
+.jb-bg::after { display: none; }
+
+/* Escena ilustrada del hero */
+.cs-scene { display: block; position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(300px, 42vw, 560px); overflow: hidden; margin-top: 0; }
+.cs-scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cs-cloud > g { animation: csDrift 38s linear infinite alternate; }
+.cs-cloud { animation: none; }
+@keyframes csDrift { from { translate: -60px 0; } to { translate: 80px 0; } }
+.cs-sun { animation: csSun 5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes csSun { to { transform: scale(1.08); } }
+.cs-flag { animation: csFlag 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: left center; }
+@keyframes csFlag { to { transform: skewY(-6deg) scaleX(.92); } }
+.cs-boat { animation: csBoat 3s ease-in-out infinite alternate; }
+@keyframes csBoat { from { translate: 0 0; } to { translate: 40px 2px; } }
+.cs-tram { animation: csTram 22s linear infinite; }
+@keyframes csTram { from { transform: translate(-200px, 488px); } to { transform: translate(1520px, 488px); } }
+.cs-house { animation: csRise .8s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.cs-house:nth-child(odd) { animation-delay: .1s; }
+@keyframes csRise { from { transform: translateY(40px); opacity: 0; } }
+
+/* Hero: la tarjeta de texto sube encima de la ilustración */
+.jb-heroband { position: relative; }
+.jb-hero { position: relative; margin-top: clamp(-170px, -12vw, -90px); padding-top: 0; align-items: start; }
+.jb-hero .jb-banner { margin-top: clamp(40px, 6vw, 90px); }
+.jb-hero-text {
+  background: #fff; border: 0; box-shadow: 0 26px 60px rgba(31, 72, 105, .18);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.jb-hero h1 { color: var(--text); letter-spacing: -.02em; text-transform: none; }
+.jb-hero h1 span { color: var(--red); }
+.jb-kicker { color: var(--red); }
+.jb-hero .jb-lead { color: var(--soft); }
+.jb-trust { color: var(--soft); }
+.jb-trust b { color: var(--text); }
+.jb-banner { border: 6px solid #fff; box-shadow: 0 26px 60px rgba(31, 72, 105, .22); transform: rotate(-1.5deg); }
+
+/* Títulos: Helvetica, sin mayúsculas forzadas, rojo suizo */
+h1, h2, h3, .jb-section h2 { color: var(--text); text-shadow: none !important; }
+.jb-section h2 { text-transform: none; letter-spacing: -.02em; }
+.jb-section h2 span, .jb-opps-head h2 span, .jb-block h2 span { color: var(--red); }
+.jb-sub { color: var(--soft); font-weight: 400; }
+
+/* Tarjetas blancas, sin cristal */
+.jb-glass, .jb-panel, .jb-card, .jb-block, .jb-score, .jb-findings li, .jb-faq details, .jb-steps li,
+.jb-employer, .jb-role, .jb-agency, .jb-legend button, .csm-legend button {
+  background: #fff; border: 1px solid var(--edge); box-shadow: var(--shadow);
+  backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--text);
+}
+.jb-steps li, .jb-score, .jb-findings li { box-shadow: none; background: var(--glass2); }
+.jb-card { border-top: 6px solid var(--red); }
+.jb-card:nth-child(2) { border-top-color: var(--sky); }
+.jb-card:nth-child(3) { border-top-color: #f2b632; }
+.jb-card:nth-child(4) { border-top-color: var(--green); }
+.jb-steps li b, .jb-choice span b, .jb-drop b { color: var(--text); }
+
+/* Botones */
+.jb-btn-red { box-shadow: 0 12px 26px rgba(224, 38, 45, .28); border-color: transparent; }
+.jb-btn-ghost { background: #fff; color: var(--text); border-color: var(--edge2); }
+.jb-btn-ghost:hover { background: #eef5fa; }
+.jb-btn:focus-visible { outline-color: var(--sky); }
+
+/* Formulario */
+.jb-input, .jb-select, .jb-textarea { color: var(--text); background: var(--field); }
+.jb-input::placeholder { color: #93a5b2; }
+.jb-input:focus, .jb-select:focus, .jb-textarea:focus { outline-color: var(--sky); }
+.jb-wizard-head { background: linear-gradient(90deg, #eaf5fc, #fff); }
+.jb-progress { background: #e4edf3; }
+.jb-choice span:hover { background: #eef5fa; }
+.jb-choice input:checked + span { background: #fdecec; border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.jb-scale i { border-color: #b7c6d1; }
+.jb-scale input:checked + i { border-color: var(--red); }
+.jb-drop:hover, .jb-drop.is-over { background: #eef5fa; border-color: var(--sky); }
+
+/* Resultado */
+.jb-orient { background: linear-gradient(140deg, #e0262d, #b51c21); border: 0; color: #fff; }
+.jb-orient h3, .jb-orient p, .jb-orient .jb-row { color: #fff !important; }
+.jb-orient small { color: #ffe08a; }
+.jb-score .jb-bar, .csm-sbar { background: #e4edf3; }
+.jb-talento { background: #fff7e0; border-color: #f2c46d; }
+.jb-talento h4, .jb-talento a { color: #a86a00; }
+.jb-tal-role { background: #fff; border: 1px solid var(--edge); }
+.jb-tal-role small, .jb-role-top small { color: var(--muted); }
+.jb-pct { text-shadow: none; }
+.jb-role ul { color: var(--soft); }
+.jb-emp-links a, .jb-links a, .jb-agency a, .csm-links a:not(.jb-btn) { color: #1767b0; }
+.jb-agency-all { background: var(--red); color: #fff; }
+.jb-agency-all b, .jb-agency-all span { color: #fff; }
+.jb-star { background: #fff7e0; border: 2px solid #f2c46d; }
+.jb-mejorar { border-color: #f2c46d; }
+.jb-mejorar h3 { color: #a86a00; }
+.jb-city { background: #fff; color: var(--text); }
+.jb-city.is-on { color: #fff; }
+.jb-opps-sub { background: #fff; color: var(--text); box-shadow: var(--shadow); backdrop-filter: none; }
+.jb-opps-intro { background: transparent; color: var(--soft); text-shadow: none; padding: 0 4px; backdrop-filter: none; }
+.jb-opps-note, .jb-hint { color: var(--muted); }
+.jb-portal { border: 1px solid var(--edge); }
+.jb-faq summary::after { color: var(--red); }
+.jb-legal { background: #fff; color: var(--soft); box-shadow: var(--shadow); backdrop-filter: none; }
+.jb-legal a { color: #1767b0; }
+.jb-gen-error { color: var(--text); }
+.jb-loading { background: #fff; color: var(--text); backdrop-filter: none; }
+
+/* Mapa y leyenda en claro */
+.csm { background: linear-gradient(180deg, #d8eefa 0%, #fdf8ec 75%); border-color: var(--edge); }
+.csm-legend b { color: var(--red); }
+.csm-legend button { color: var(--text); }
+.csm-credit, .csm-credit a { color: var(--muted); }
+
+/* Separador de montañas entre secciones */
+.jb-section + .jb-section::before {
+  content: ""; display: block; height: 26px; margin: -6px auto 22px; width: 120px; opacity: .55;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 26'%3E%3Cpath d='M0 26 L28 6 L42 16 L60 0 L78 16 L92 6 L120 26Z' fill='%237fa3bd'/%3E%3Cpath d='M60 0 L52 7 L57 6 L60 9 L63 6 L68 7Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.jb-section[hidden] + .jb-section::before { display: none; }
+
+/* Créditos del pie en oscuro sobre crema */
+.site-credits, .site-credits a { color: var(--soft); }
+
+@media (max-width: 820px) {
+  .jb-hero { margin-top: -60px; }
+  .jb-hero .jb-banner { margin-top: 0; order: 2; }
+  .jb-banner { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-cloud > g, .cs-sun, .cs-flag, .cs-boat, .cs-tram, .cs-house { animation: none; }
+  .cs-tram { transform: translate(300px, 488px); }
+}
+
+/* ==========================================================================
+   Escenas animadas (js/conectasuiza-escena.js): tren, tranvía, aviones,
+   pájaros, nubes y árboles bajo el banner y entre secciones
+   ========================================================================== */
+.jb-hero-left { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.cs-rail { border-radius: 26px; overflow: hidden; box-shadow: 0 14px 34px rgba(19,41,61,.14); border: 6px solid #fff; background: #e4f3fb; }
+.cs-rail-svg { display: block; width: 100%; height: auto; }
+.cs-strip { width: 100vw; margin-left: calc(50% - 50vw); height: clamp(80px, 11vw, 130px); overflow: hidden; pointer-events: none; }
+.cs-strip-svg { display: block; width: 100%; height: 100%; }
+
+.cs-rail .cs-cloud > g, .cs-strip .cs-cloud > g { animation-delay: inherit; }
+.cs-plane, .cs-plane-top, .cs-plane-strip { animation: csFlyR 16s linear infinite; }
+.cs-plane2 { animation: csFlyL 24s linear infinite; animation-delay: -9s; }
+.cs-plane-top { animation-duration: 30s; animation-name: csFlyTop; }
+.cs-plane-strip { animation-duration: 26s; animation-name: csFlyStrip; }
+.cs-flock { animation: csFlock 20s linear infinite; animation-delay: -6s; }
+.cs-scene-svg .cs-flock { animation-name: csFlockTop; animation-duration: 34s; }
+.cs-strip .cs-flock { animation-name: csFlockStrip; animation-duration: 30s; }
+.cs-wing { animation: csFlap .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.cs-bird { animation: csBob 1.6s ease-in-out infinite alternate; }
+.cs-sway { animation: csSway 3.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.cs-train { animation: csTrain 14s linear infinite; }
+.cs-train-long { animation: csTrainLong 20s linear infinite; }
+.cs-tram2 { animation: csTramL 11s linear infinite; animation-delay: -4s; }
+.cs-tram-strip { animation: csTramStrip 18s linear infinite; }
+
+@keyframes csFlyR { from { translate: -140px 0; } to { translate: 760px -24px; } }
+@keyframes csFlyL { from { translate: 760px 0; } to { translate: -140px 18px; } }
+@keyframes csFlyTop { from { translate: -160px 0; } to { translate: 1620px -60px; } }
+@keyframes csFlyStrip { from { translate: -160px 0; } to { translate: 1380px -20px; } }
+@keyframes csFlock { from { translate: -120px 0; } to { translate: 700px -20px; } }
+@keyframes csFlockTop { from { translate: -140px 0; } to { translate: 1560px -40px; } }
+@keyframes csFlockStrip { from { translate: 1300px 0; } to { translate: -160px -10px; } }
+@keyframes csFlap { from { transform: scaleY(1); } to { transform: scaleY(-.6); } }
+@keyframes csBob { from { translate: 0 -2px; } to { translate: 0 3px; } }
+@keyframes csSway { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes csTrain { from { translate: -40px 0; } to { translate: 1360px 0; } }
+@keyframes csTrainLong { from { translate: -40px 0; } to { translate: 2120px 0; } }
+@keyframes csTramL { from { translate: 640px 0; } to { translate: -160px 0; } }
+@keyframes csTramStrip { from { translate: -150px 0; } to { translate: 1350px 0; } }
+
+.cs-strip { display: block; }
+@media (max-width: 820px) {
+  .jb-hero-left { order: 2; }
+  .jb-hero-left .jb-banner { order: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-plane, .cs-plane2, .cs-plane-top, .cs-plane-strip, .cs-flock, .cs-wing, .cs-bird,
+  .cs-sway, .cs-train, .cs-train-long, .cs-tram2, .cs-tram-strip { animation: none; }
+  .cs-plane, .cs-plane-strip { translate: 300px 0; }
+  .cs-plane2 { translate: 420px 0; }
+  .cs-plane-top { translate: 900px 0; }
+  .cs-flock { translate: 200px 0; }
+  .cs-scene-svg .cs-flock { translate: 1100px 0; }
+  .cs-strip .cs-flock { translate: 800px 0; }
+  .cs-train { translate: 560px 0; }
+  .cs-train-long { translate: 1100px 0; }
+  .cs-tram2 { translate: 380px 0; }
+  .cs-tram-strip { translate: 600px 0; }
+}
