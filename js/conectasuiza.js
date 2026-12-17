@@ -923,7 +923,7 @@ const SERVICIO_CONFIG = {
   function termFromCv(d, out) {
     const c = oppContext(d);
     const titular = out && out.cv && out.cv.titular;
-    if (titular && (out.idioma || d.idiomaDocs) === c.lang && !$('#jbTerm').dataset.touched) {
+    if (titular && !out.demo && (out.idioma || d.idiomaDocs) === c.lang && !$('#jbTerm').dataset.touched) {
       $('#jbTerm').value = $('#jbTerm').dataset.ai = titular.split(/[|,·(]/)[0].trim().slice(0, 60);
       renderPortals(d);
     }
