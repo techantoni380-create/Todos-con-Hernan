@@ -156,3 +156,64 @@ h1, h2, h3, .jb-section h2 { color: var(--text); text-shadow: none !important; }
   .cs-cloud > g, .cs-sun, .cs-flag, .cs-boat, .cs-tram, .cs-house { animation: none; }
   .cs-tram { transform: translate(300px, 488px); }
 }
+
+/* ==========================================================================
+   Escenas animadas (js/conectasuiza-escena.js): tren, tranvía, aviones,
+   pájaros, nubes y árboles bajo el banner y entre secciones
+   ========================================================================== */
+.jb-hero-left { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.cs-rail { border-radius: 26px; overflow: hidden; box-shadow: 0 14px 34px rgba(19,41,61,.14); border: 6px solid #fff; background: #e4f3fb; }
+.cs-rail-svg { display: block; width: 100%; height: auto; }
+.cs-strip { width: 100vw; margin-left: calc(50% - 50vw); height: clamp(80px, 11vw, 130px); overflow: hidden; pointer-events: none; }
+.cs-strip-svg { display: block; width: 100%; height: 100%; }
+
+.cs-rail .cs-cloud > g, .cs-strip .cs-cloud > g { animation-delay: inherit; }
+.cs-plane, .cs-plane-top, .cs-plane-strip { animation: csFlyR 16s linear infinite; }
+.cs-plane2 { animation: csFlyL 24s linear infinite; animation-delay: -9s; }
+.cs-plane-top { animation-duration: 30s; animation-name: csFlyTop; }
+.cs-plane-strip { animation-duration: 26s; animation-name: csFlyStrip; }
+.cs-flock { animation: csFlock 20s linear infinite; animation-delay: -6s; }
+.cs-scene-svg .cs-flock { animation-name: csFlockTop; animation-duration: 34s; }
+.cs-strip .cs-flock { animation-name: csFlockStrip; animation-duration: 30s; }
+.cs-wing { animation: csFlap .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.cs-bird { animation: csBob 1.6s ease-in-out infinite alternate; }
+.cs-sway { animation: csSway 3.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.cs-train { animation: csTrain 14s linear infinite; }
+.cs-train-long { animation: csTrainLong 20s linear infinite; }
+.cs-tram2 { animation: csTramL 11s linear infinite; animation-delay: -4s; }
+.cs-tram-strip { animation: csTramStrip 18s linear infinite; }
+
+@keyframes csFlyR { from { translate: -140px 0; } to { translate: 760px -24px; } }
+@keyframes csFlyL { from { translate: 760px 0; } to { translate: -140px 18px; } }
+@keyframes csFlyTop { from { translate: -160px 0; } to { translate: 1620px -60px; } }
+@keyframes csFlyStrip { from { translate: -160px 0; } to { translate: 1380px -20px; } }
+@keyframes csFlock { from { translate: -120px 0; } to { translate: 700px -20px; } }
+@keyframes csFlockTop { from { translate: -140px 0; } to { translate: 1560px -40px; } }
+@keyframes csFlockStrip { from { translate: 1300px 0; } to { translate: -160px -10px; } }
+@keyframes csFlap { from { transform: scaleY(1); } to { transform: scaleY(-.6); } }
+@keyframes csBob { from { translate: 0 -2px; } to { translate: 0 3px; } }
+@keyframes csSway { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes csTrain { from { translate: -40px 0; } to { translate: 1360px 0; } }
+@keyframes csTrainLong { from { translate: -40px 0; } to { translate: 2120px 0; } }
+@keyframes csTramL { from { translate: 640px 0; } to { translate: -160px 0; } }
+@keyframes csTramStrip { from { translate: -150px 0; } to { translate: 1350px 0; } }
+
+.cs-strip { display: block; }
+@media (max-width: 820px) {
+  .jb-hero-left { order: 2; }
+  .jb-hero-left .jb-banner { order: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-plane, .cs-plane2, .cs-plane-top, .cs-plane-strip, .cs-flock, .cs-wing, .cs-bird,
+  .cs-sway, .cs-train, .cs-train-long, .cs-tram2, .cs-tram-strip { animation: none; }
+  .cs-plane, .cs-plane-strip { translate: 300px 0; }
+  .cs-plane2 { translate: 420px 0; }
+  .cs-plane-top { translate: 900px 0; }
+  .cs-flock { translate: 200px 0; }
+  .cs-scene-svg .cs-flock { translate: 1100px 0; }
+  .cs-strip .cs-flock { translate: 800px 0; }
+  .cs-train { translate: 560px 0; }
+  .cs-train-long { translate: 1100px 0; }
+  .cs-tram2 { translate: 380px 0; }
+  .cs-tram-strip { translate: 600px 0; }
+}
