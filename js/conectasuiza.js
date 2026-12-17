@@ -112,7 +112,7 @@ const SERVICIO_CONFIG = {
     $('#jbStepTitle').textContent = all[current].dataset.title;
     $('#jbBar').style.width = ((current + 1) / all.length * 100) + '%';
     $('#jbPrev').style.visibility = current === 0 ? 'hidden' : 'visible';
-    $('#jbNext').textContent = current === all.length - 1 ? 'Ver mi evaluación →' : 'Siguiente →';
+    $('#jbNext').textContent = current === all.length - 1 ? 'Ver mi CV y mis oportunidades →' : 'Siguiente →';
     retranslate();
   }
 
@@ -184,6 +184,9 @@ const SERVICIO_CONFIG = {
     return {
       situacion: checked('situacion'),
       canton: val('canton'),
+      ciudad: val('ciudad').trim(),
+      destinos: val('destino').split(/[,;\/]| y /).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5),
+      edad: val('edad'),
       permiso: val('permiso'),
       langs: langs,
       sector: val('sector'),
@@ -354,7 +357,6 @@ const SERVICIO_CONFIG = {
       $$('#jbScores i').forEach(function (i) { i.style.width = i.dataset.w + '%'; });
     });
 
-    $('#jbToPacks').textContent = (d.nombre ? d.nombre + ', pide' : 'Pide') + ' tu CV y tu carta gratis →';
 
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
     retranslate();
@@ -436,7 +438,7 @@ const SERVICIO_CONFIG = {
       idioma: d.idiomaDocs || 'de',
       perfil: {
         nombre: d.nombre, email: d.email, telefono: d.telefono,
-        region: CANTON_NAME[d.canton] || '', permiso: sel('#jbPermiso'),
+        region: CANTON_NAME[d.canton] || '', ciudad: d.ciudad, edad: d.edad, permiso: sel('#jbPermiso'),
         sector: d.sector, puesto: d.puesto, experiencia: sel('#jbAnios'), experienciaSuiza: sel('#jbSuiza'),
         equipo: sel('#jbEquipo'), formacion: sel('#jbFormacion'), tituloReconocido: sel('#jbReconocido'),
         idiomas: idiomas, documentos: d.docs, situacion: d.situacion
@@ -499,7 +501,7 @@ const SERVICIO_CONFIG = {
     const e = escapeHtml;
     const cv = out.cv || {};
     const carta = out.carta || {};
-    const contact = [d.email, d.telefono, CANTON_NAME[d.canton]].filter(Boolean).map(e).join(' · ');
+    const contact = [d.email, d.telefono, d.ciudad || CANTON_NAME[d.canton]].filter(Boolean).map(e).join(' · ');
     const idiomas = LANGS.filter(function (l) { return d.langs[l[0]] > 0; }).sort(function (a, b) { return d.langs[b[0]] - d.langs[a[0]]; })
       .map(function (l) { return '<li><b>' + e(T.langs[l[0]]) + '</b> – ' + e(T.levels[d.langs[l[0]]]) + '</li>'; }).join('');
     const photo = '<button type="button" class="jb-photo" data-no-translate title="' + e(T.foto) + '">' +
@@ -511,7 +513,7 @@ const SERVICIO_CONFIG = {
     };
     const permit = PERMIT_NAME[d.permiso];
     const datos = [
-      d.canton ? '<li><b>' + e(T.wohnort) + ':</b> ' + e(CANTON_NAME[d.canton]) + '</li>' : '',
+      (d.ciudad || d.canton) ? '<li><b>' + e(T.wohnort) + ':</b> ' + e(d.ciudad || CANTON_NAME[d.canton]) + '</li>' : '',
       permit ? '<li><b>' + e(T.permiso) + ':</b> ' + e(permit) + '</li>' : ''
     ].join('');
     const today = new Date().toLocaleDateString(T.hoy, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -534,7 +536,7 @@ const SERVICIO_CONFIG = {
       '</article>' +
       '<article class="jb-doc jb-letter" data-no-translate contenteditable="true" spellcheck="true" lang="' + lang + '">' +
         '<p class="jb-sender"><b>' + e(cv.nombre || d.nombre) + '</b><br>' + contact + '</p>' +
-        '<p class="jb-date">' + e(CANTON_NAME[d.canton] && d.canton !== 'TODA' ? CANTON_NAME[d.canton] + ', ' : '') + e(today) + '</p>' +
+        '<p class="jb-date">' + e(d.ciudad ? d.ciudad + ', ' : CANTON_NAME[d.canton] && d.canton !== 'TODA' ? CANTON_NAME[d.canton] + ', ' : '') + e(today) + '</p>' +
         '<p class="jb-subject"><b>' + e(carta.asunto || '') + '</b></p>' +
         '<p>' + e(carta.saludo || '') + '</p>' +
         list(carta.parrafos).map(function (p) { return '<p>' + e(p) + '</p>'; }).join('') +
@@ -546,14 +548,14 @@ const SERVICIO_CONFIG = {
       : 'Escrito por inteligencia artificial: revísalo bien antes de enviarlo. Haz clic en cualquier texto para cambiarlo, añade tu foto y descarga el PDF.';
   }
 
-  async function generate() {
+  async function generate(auto) {
     const d = readForm();
     const sec = $('#generar');
     sec.hidden = false;
     $('#jbDocs').innerHTML = '';
     $('#jbGenError').hidden = true;
     $('#jbLoading').hidden = false;
-    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (auto !== true) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     retranslate();
 
     let out = null;
@@ -585,11 +587,12 @@ const SERVICIO_CONFIG = {
     generated = out;
     $('#jbLoading').hidden = true;
     renderDocs(d, out);
+    termFromCv(d, out);
     retranslate();
   }
 
   function setupGenerator() {
-    $('#jbToPacks').addEventListener('click', function (e) { e.preventDefault(); generate(); });
+    $('#jbToPacks').addEventListener('click', function (e) { e.preventDefault(); $('#generar').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     $('#jbRegen').addEventListener('click', generate);
     $('#jbPdf').addEventListener('click', function () {
       document.body.classList.add('jb-printing');
@@ -605,6 +608,340 @@ const SERVICIO_CONFIG = {
     });
     $('#jbDocs').addEventListener('click', function (e) {
       if (e.target.closest('.jb-photo')) { e.preventDefault(); $('#jbPhoto').click(); }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* TÍTULO: OPORTUNIDADES (empresas, ofertas, idiomas, Lehre)           */
+  /* Solo enlaces verificables: búsquedas ya filtradas en portales       */
+  /* reales y mapas. Nunca se inventan ofertas ni empresas.              */
+  /* ------------------------------------------------------------------ */
+  const SECTOR_INFO = {
+    'Gastronomía y hostelería': { kw: { de: 'Koch', fr: 'cuisinier', it: 'cuoco' }, emp: ['restaurant', 'hotel', 'heim', 'spital'],
+      lehre: { de: ['Koch/Köchin EFZ', 'Küchenangestellte/r EBA', 'Restaurationsfachmann/-frau EFZ', 'Hotelfachmann/-frau EFZ'], fr: ['Cuisinier/ère CFC', 'Employé/e en cuisine AFP', 'Spécialiste en restauration CFC', 'Spécialiste en hôtellerie CFC'] } },
+    'Limpieza y mantenimiento': { kw: { de: 'Reinigung', fr: 'nettoyage', it: 'pulizia' }, emp: ['reinigung', 'spital', 'hotel', 'temporaer'],
+      lehre: { de: ['Fachmann/-frau Betriebsunterhalt EFZ', 'Gebäudereiniger/in EFZ', 'Unterhaltspraktiker/in EBA'], fr: ['Agent/e d\'exploitation CFC', 'Agent/e de propreté CFC', 'Praticien/ne en entretien AFP'] } },
+    'Construcción y oficios': { kw: { de: 'Bau', fr: 'construction', it: 'edilizia' }, emp: ['bau', 'temporaer', 'industrie', 'gemeinde'],
+      lehre: { de: ['Maurer/in EFZ', 'Baupraktiker/in EBA', 'Maler/in EFZ', 'Elektroinstallateur/in EFZ'], fr: ['Maçon/ne CFC', 'Aide-maçon/ne AFP', 'Peintre CFC', 'Installateur/trice-électricien/ne CFC'] } },
+    'Logística y transporte': { kw: { de: 'Logistik', fr: 'logistique', it: 'logistica' }, emp: ['logistik', 'laden', 'industrie', 'temporaer'],
+      lehre: { de: ['Logistiker/in EFZ', 'Logistiker/in EBA', 'Strassentransportfachmann/-frau EFZ'], fr: ['Logisticien/ne CFC', 'Logisticien/ne AFP', 'Conducteur/trice de véhicules lourds CFC'] } },
+    'Salud y cuidados': { kw: { de: 'Pflege', fr: 'soins', it: 'cure' }, emp: ['spital', 'heim', 'spitex', 'temporaer'],
+      lehre: { de: ['Fachmann/-frau Gesundheit EFZ (FaGe)', 'Assistent/in Gesundheit und Soziales EBA', 'Pflegehelfer/in SRK (Kurs)'], fr: ['Assistant/e en soins et santé communautaire CFC (ASSC)', 'Aide en soins et accompagnement AFP', 'Auxiliaire de santé CRS (cours)'] } },
+    'Comercio y ventas': { kw: { de: 'Verkauf', fr: 'vente', it: 'vendita' }, emp: ['laden', 'logistik', 'temporaer', 'restaurant'],
+      lehre: { de: ['Detailhandelsfachmann/-frau EFZ', 'Detailhandelsassistent/in EBA'], fr: ['Gestionnaire du commerce de détail CFC', 'Assistant/e du commerce de détail AFP'] } },
+    'Administración y finanzas': { kw: { de: 'Sachbearbeiter', fr: 'employé de commerce', it: 'impiegato' }, emp: ['bank', 'gemeinde', 'uni', 'spital'],
+      lehre: { de: ['Kaufmann/Kauffrau EFZ', 'Büroassistent/in EBA'], fr: ['Employé/e de commerce CFC', 'Assistant/e de bureau AFP'] } },
+    'Tecnología e informática': { kw: { de: 'Informatik', fr: 'informatique', it: 'informatica' }, emp: ['it', 'bank', 'uni', 'spital'],
+      lehre: { de: ['Informatiker/in EFZ', 'ICT-Fachmann/-frau EFZ', 'Mediamatiker/in EFZ'], fr: ['Informaticien/ne CFC', 'Opérateur/trice en informatique CFC', 'Médiamaticien/ne CFC'] } },
+    'Ingeniería e industria': { kw: { de: 'Produktion', fr: 'production', it: 'produzione' }, emp: ['industrie', 'temporaer', 'uni', 'logistik'],
+      lehre: { de: ['Polymechaniker/in EFZ', 'Produktionsmechaniker/in EFZ', 'Automatiker/in EFZ', 'Mechanikpraktiker/in EBA'], fr: ['Polymécanicien/ne CFC', 'Mécanicien/ne de production CFC', 'Automaticien/ne CFC', 'Praticien/ne en mécanique AFP'] } },
+    'Educación y social': { kw: { de: 'Betreuung', fr: 'éducateur', it: 'educatore' }, emp: ['schule', 'heim', 'gemeinde', 'uni'],
+      lehre: { de: ['Fachmann/-frau Betreuung EFZ (FaBe)', 'Assistent/in Gesundheit und Soziales EBA'], fr: ['Assistant/e socio-éducatif/ve CFC (ASE)', 'Aide en soins et accompagnement AFP'] } },
+    'Marketing y comunicación': { kw: { de: 'Marketing', fr: 'marketing', it: 'marketing' }, emp: ['agentur', 'laden', 'bank', 'uni'],
+      lehre: { de: ['Kaufmann/Kauffrau EFZ', 'Mediamatiker/in EFZ', 'Grafiker/in EFZ'], fr: ['Employé/e de commerce CFC', 'Médiamaticien/ne CFC', 'Graphiste CFC'] } },
+    'Otro': { kw: { de: '', fr: '', it: '' }, emp: ['temporaer', 'gemeinde', 'spital', 'laden'], lehre: { de: [], fr: [] } }
+  };
+
+  /* Tipos de empleador: [icono, nombre, búsqueda de) en cada idioma] */
+  const EMPLOYERS = {
+    spital: ['🏥', 'Hospitales y clínicas', { de: 'Spital', fr: 'hôpital', it: 'ospedale' }],
+    heim: ['🏡', 'Residencias de mayores', { de: 'Alters- und Pflegeheim', fr: 'EMS établissement médico-social', it: 'casa per anziani' }],
+    spitex: ['🚑', 'Cuidados a domicilio (Spitex)', { de: 'Spitex', fr: 'soins à domicile', it: 'Spitex servizio cure a domicilio' }],
+    hotel: ['🏨', 'Hoteles', { de: 'Hotel', fr: 'hôtel', it: 'albergo' }],
+    restaurant: ['🍽️', 'Restaurantes y catering', { de: 'Restaurant', fr: 'restaurant', it: 'ristorante' }],
+    uni: ['🎓', 'Universidades y escuelas superiores', { de: 'Universität Hochschule', fr: 'université haute école', it: 'università' }],
+    gemeinde: ['🏛️', 'Ayuntamiento y administración pública', { de: 'Gemeindeverwaltung', fr: 'administration communale', it: 'amministrazione comunale' }],
+    temporaer: ['🤝', 'Agencias de trabajo temporal', { de: 'Temporärbüro Personalvermittlung', fr: 'agence de placement', it: 'agenzia di collocamento' }],
+    industrie: ['🏭', 'Industria y fábricas', { de: 'Industrie Produktion', fr: 'entreprise industrielle', it: 'azienda industriale' }],
+    logistik: ['📦', 'Centros logísticos', { de: 'Logistikzentrum', fr: 'centre logistique', it: 'centro logistico' }],
+    reinigung: ['🧽', 'Empresas de limpieza', { de: 'Reinigungsfirma', fr: 'entreprise de nettoyage', it: 'impresa di pulizie' }],
+    bau: ['🏗️', 'Constructoras', { de: 'Bauunternehmung', fr: 'entreprise de construction', it: 'impresa di costruzioni' }],
+    schule: ['🧸', 'Escuelas y guarderías', { de: 'Kita Schule', fr: 'crèche école', it: 'asilo nido scuola' }],
+    bank: ['🏦', 'Bancos y aseguradoras', { de: 'Bank Versicherung', fr: 'banque assurance', it: 'banca assicurazione' }],
+    laden: ['🛒', 'Supermercados y tiendas', { de: 'Supermarkt Detailhandel', fr: 'supermarché', it: 'supermercato' }],
+    it: ['💻', 'Empresas de informática', { de: 'Informatik Firma', fr: 'entreprise informatique', it: 'azienda informatica' }],
+    agentur: ['📣', 'Agencias de comunicación', { de: 'Werbeagentur', fr: 'agence de communication', it: 'agenzia di comunicazione' }]
+  };
+
+  const enc = encodeURIComponent;
+  const mapsUrl = function (q) { return 'https://www.google.com/maps/search/?api=1&query=' + enc(q); };
+  const googleUrl = function (q) { return 'https://www.google.com/search?q=' + enc(q); };
+
+  let currentCity = '';
+
+  function oppContext(d) {
+    const lang = REGION[d.canton] || 'de';
+    const place = currentCity || d.destinos[0] || d.ciudad || (d.canton && d.canton !== 'TODA' && d.canton !== 'OTRO_DE' ? CANTON_NAME[d.canton] : '') || '';
+    const info = SECTOR_INFO[d.sector] || SECTOR_INFO.Otro;
+    return { lang: lang, place: place, info: info };
+  }
+
+  function portalLinks(term, place, lang) {
+    const t = enc(term);
+    const l = enc(place);
+    const list = [];
+    if (lang === 'fr') {
+      list.push(['jobup.ch', 'El portal n.º 1 de la Suiza francesa', 'https://www.jobup.ch/fr/emplois/?term=' + t + '&location=' + l]);
+      list.push(['jobs.ch', 'Miles de ofertas en toda Suiza', 'https://www.jobs.ch/fr/offres-emplois/?term=' + t + '&location=' + l]);
+    } else {
+      list.push(['jobs.ch', 'El portal más grande de Suiza', 'https://www.jobs.ch/de/stellenangebote/?term=' + t + '&location=' + l]);
+      if (lang === 'it') list.push(['e-lavoro.ch', 'Ofertas del Tesino', 'https://www.e-lavoro.ch/']);
+    }
+    list.push(['Indeed', 'Reúne ofertas de muchas webs', 'https://ch.indeed.com/jobs?q=' + t + '&l=' + l]);
+    list.push(['LinkedIn', 'Ofertas y contacto directo con empresas', 'https://www.linkedin.com/jobs/search/?keywords=' + t + '&location=' + l]);
+    list.push(['Job-Room (RAV)', 'Portal oficial del Estado, gratis', 'https://www.job-room.ch/']);
+    return list;
+  }
+
+  function renderPortals(d) {
+    const c = oppContext(d);
+    const term = $('#jbTerm').value.trim();
+    const where = c.place || 'Schweiz';
+    $('#jbPortals').innerHTML = portalLinks(term, where, c.lang).map(function (p) {
+      return '<a class="jb-portal" href="' + p[2] + '" target="_blank" rel="noopener"><b data-no-translate>' + escapeHtml(p[0]) + '</b>' +
+        '<span>' + escapeHtml(p[1]) + '</span><em>Ver ofertas →</em></a>';
+    }).join('');
+    $('#jbEmployers').innerHTML = c.info.emp.filter(function (key) { return key !== 'temporaer'; }).map(function (key) {
+      const em = EMPLOYERS[key];
+      const word = em[2][c.lang] || em[2].de;
+      return '<div class="jb-employer"><div class="jb-emp-ico">' + em[0] + '</div><div><b>' + escapeHtml(em[1]) + '</b>' +
+        '<p class="jb-hint">' + (c.place ? 'en ' + escapeHtml(c.place) : 'cerca de ti') + '</p>' +
+        '<div class="jb-emp-links"><a href="' + mapsUrl(word + ' ' + where) + '" target="_blank" rel="noopener">📍 Ver empresas en el mapa</a>' +
+        '<a href="' + googleUrl(word + ' ' + where + ' ' + (c.lang === 'fr' ? 'emploi' : c.lang === 'it' ? 'lavoro' : 'Stellen')) + '" target="_blank" rel="noopener">💼 Sus páginas de empleo</a></div></div></div>';
+    }).join('');
+  }
+
+  function renderIdiomas(d, c) {
+    const L = c.lang;
+    const nombre = { de: 'alemán', fr: 'francés', it: 'italiano' }[L];
+    const nivel = d.langs[L] || 0;
+    const where = c.place || CANTON_NAME[d.canton] || 'Schweiz';
+    const curso = { de: 'Deutschkurs', fr: 'cours de français', it: 'corso di italiano' }[L];
+    const club = { de: ['Klubschule Migros', 'https://www.klubschule.ch/'], fr: ['École-club Migros', 'https://www.ecole-club.ch/'], it: ['Scuola-club Migros', 'https://www.scuola-club.ch/'] }[L];
+    const msg = nivel >= 3
+      ? 'Tu ' + nombre + ' ya está en <b>' + LEVELS[nivel] + '</b>: suficiente para la mayoría de trabajos y para una Lehre. Un curso de nivel superior o el certificado <b>fide</b> te dará un papel que lo demuestre.'
+      : 'Tu ' + nombre + ' está en <b>' + LEVELS[nivel] + '</b>. Para una Lehre o un trabajo de cara al público suelen pedir <b>B1–B2</b>. Empieza por aquí:';
+    $('#jbIdiomasBox').innerHTML = '<h3>🗣️ Aprende ' + nombre + ' cerca de ti</h3><p>' + msg + '</p><ul class="jb-links">' +
+      '<li><a href="' + mapsUrl(curso + ' ' + where) + '" target="_blank" rel="noopener">📍 Escuelas de ' + nombre + ' en ' + escapeHtml(where) + ' (mapa)</a></li>' +
+      '<li><a href="https://fide-info.ch/' + L + '" target="_blank" rel="noopener">fide: cursos y certificado oficial de idioma para la integración</a></li>' +
+      '<li><a href="' + club[1] + '" target="_blank" rel="noopener" data-no-translate>' + club[0] + '</a> · <a href="https://www.ecap.ch/" target="_blank" rel="noopener">ECAP</a> (cursos para personas migrantes)</li>' +
+      '<li><a href="' + googleUrl((L === 'fr' ? 'bureau de l\'intégration cours de langue ' : L === 'it' ? 'servizio integrazione corsi di lingua ' : 'Integrationsfachstelle Sprachkurse ') + (CANTON_NAME[d.canton] || where)) + '" target="_blank" rel="noopener">Oficina de integración de tu cantón: cursos gratis o subvencionados</a></li>' +
+      '<li><a href="idiomas.html">Aprende con Todos con Hernán (vídeos gratis)</a></li></ul>';
+  }
+
+  function renderLehre(d, c) {
+    const fr = c.lang === 'fr';
+    const portal = fr ? ['orientation.ch', 'https://www.orientation.ch/'] : c.lang === 'it' ? ['orientamento.ch', 'https://www.orientamento.ch/'] : ['berufsberatung.ch', 'https://www.berufsberatung.ch/'];
+    const lista = (fr ? c.info.lehre.fr : c.info.lehre.de) || [];
+    const edad = Number(d.edad) || 0;
+    const adulto = edad >= 25 || d.anios >= 5;
+    const html = ['<h3>🎓 Lehre y estudios</h3>',
+      '<p>La <b>Lehre</b> (aprendizaje) es el camino suizo para tener un título oficial (' + (fr ? 'CFC / AFP' : 'EFZ / EBA') + '): trabajas en una empresa y vas a clase uno o dos días por semana, cobrando un sueldo. Suelen pedir <b>B1–B2</b> del idioma del cantón.</p>'];
+    if (lista.length) {
+      html.push('<p><b>Profesiones con título que encajan con tu sector:</b></p><ul class="jb-links">' + lista.map(function (b) {
+        return '<li><a href="' + googleUrl(b + ' ' + portal[0]) + '" target="_blank" rel="noopener" data-no-translate>' + escapeHtml(b) + '</a></li>';
+      }).join('') + '</ul>');
+    }
+    if (adulto) {
+      html.push('<p>' + (edad ? 'Con ' + edad + ' años' : 'Con tu experiencia') + ' te interesa sobre todo el <b>título profesional para adultos</b> (' + (fr ? '"Certification professionnelle pour adultes"' : '"Berufsabschluss für Erwachsene"') + '): si ya tienes varios años trabajando en tu profesión, puedes conseguir el título suizo sin hacer la Lehre completa.</p>');
+    }
+    html.push('<ul class="jb-links">' +
+      '<li><a href="' + portal[1] + '" target="_blank" rel="noopener" data-no-translate>' + portal[0] + '</a>: el portal oficial de orientación profesional (profesiones, Lehrstellen, cursos)</li>' +
+      (fr ? '' : '<li><a href="https://www.berufsberatung.ch/dyn/show/2930" target="_blank" rel="noopener">Buscar plazas de Lehre (Lehrstellen) en tu cantón</a></li>') +
+      '<li><a href="' + googleUrl((fr ? 'certification professionnelle pour adultes ' : 'Berufsabschluss für Erwachsene ') + (CANTON_NAME[d.canton] || '')) + '" target="_blank" rel="noopener">Título profesional para adultos en tu cantón</a></li>' +
+      '<li><a href="' + googleUrl(fr ? 'SEFRI reconnaissance diplômes étrangers' : 'SBFI Anerkennung ausländischer Diplome') + '" target="_blank" rel="noopener">Reconocer tu título de fuera de Suiza</a></li>' +
+      '<li><a href="' + mapsUrl((fr ? 'orientation professionnelle ' : 'Berufsberatung BIZ ') + (c.place || CANTON_NAME[d.canton] || '')) + '" target="_blank" rel="noopener">📍 Centro de orientación profesional más cercano (gratis)</a></li></ul>');
+    $('#jbLehreBox').innerHTML = html.join('');
+  }
+
+  /* Trabajar y formarte a la vez: vías con sueldo hacia un título suizo. */
+  function jobsSearch(term, place, lang) {
+    return lang === 'fr'
+      ? 'https://www.jobs.ch/fr/offres-emplois/?term=' + enc(term) + '&location=' + enc(place)
+      : 'https://www.jobs.ch/de/stellenangebote/?term=' + enc(term) + '&location=' + enc(place);
+  }
+
+  function renderFormarte(d, c) {
+    const fr = c.lang === 'fr';
+    const where = c.place || CANTON_NAME[d.canton] || '';
+    const edad = Number(d.edad) || 0;
+    const salud = d.sector === 'Salud y cuidados' || d.sector === 'Educación y social';
+    const cards = [];
+    cards.push(['⭐', 'Empresas que te pagan la formación para que te quedes',
+      'Muchas empresas buscan "' + (fr ? 'reconversion / formation assurée' : 'Quereinsteiger') + '": personas sin título a las que forman y pagan el curso a cambio de quedarse con ellas.',
+      [[fr ? 'Offres avec formation assurée (jobs.ch)' : 'Stellen für Quereinsteiger (jobs.ch)', jobsSearch(fr ? 'formation assurée' : 'Quereinsteiger', where, c.lang)]], true]);
+    cards.push(['💶', 'Lehre con sueldo',
+      'Trabajas en una empresa, cobras un salario de aprendiz y sales con el título federal. Plazas abiertas en ' + escapeHtml(where || 'tu zona') + ':',
+      [[fr ? 'Places d\'apprentissage (jobs.ch)' : 'Lehrstellen (jobs.ch)', jobsSearch(fr ? 'apprentissage' : 'Lehrstelle', where, c.lang)]].concat(
+        fr ? [] : [['Lehrstellen (yousty.ch)', 'https://www.yousty.ch/de-CH/lehrstellen']])]);
+    cards.push(['🧑‍🔧', 'Título para adultos trabajando',
+      (edad >= 25 ? 'Con ' + edad + ' años, ' : '') + 'si ya llevas años en tu oficio puedes sacar el título suizo sin dejar tu trabajo: muchas empresas te dan los días de clase y algunas pagan el curso.',
+      [[fr ? 'Formations en cours d\'emploi (jobs.ch)' : 'Berufsbegleitende Ausbildung (jobs.ch)', jobsSearch(fr ? 'formation en cours d\'emploi' : 'berufsbegleitend', where, c.lang)]]]);
+    if (salud) {
+      cards.push(['🩺', 'Empezar en salud con formación pagada',
+        'Residencias y hospitales contratan a personas sin título y les pagan el curso ' + (fr ? 'd\'auxiliaire de santé CRS' : 'Pflegehelfer/in SRK') + '. Desde ahí se puede llegar a ' + (fr ? 'ASSC CFC' : 'FaGe EFZ') + '.',
+        [[fr ? 'Offres auxiliaire de santé CRS' : 'Stellen Pflegehelfer/in SRK', jobsSearch(fr ? 'auxiliaire de santé CRS' : 'Pflegehelfer SRK', where, c.lang)]]]);
+    }
+    cards.push(['🚀', 'Prácticas y trabajos de entrada',
+      'Un Praktikum o un puesto de ayudante te da la primera experiencia suiza y referencias, y a menudo acaba en contrato o en plaza de Lehre.',
+      [[fr ? 'Stages (jobs.ch)' : 'Praktikum (jobs.ch)', jobsSearch(fr ? 'stage' : 'Praktikum', where, c.lang)]]]);
+    $('#jbFormarteBox').innerHTML = cards.map(function (k) {
+      return '<div class="jb-employer' + (k[4] ? ' jb-star' : '') + '"><div class="jb-emp-ico">' + k[0] + '</div><div><b>' + k[1] + '</b><p class="jb-hint">' + k[2] + '</p>' +
+        '<div class="jb-emp-links">' + k[3].map(function (a) {
+          return '<a href="' + a[1] + '" target="_blank" rel="noopener">' + escapeHtml(a[0]) + ' →</a>';
+        }).join('') + '</div></div></div>';
+    }).join('');
+  }
+
+  /* Puestos por sector: [nombre, término de, término fr, nivel de idioma (índice LEVELS), años, título, vale inglés] */
+  const ROLES = {
+    'Gastronomía y hostelería': [['Ayudante de cocina', 'Küchenhilfe', 'aide de cuisine', 1, 0, false], ['Camarero/a', 'Servicemitarbeiter', 'serveur', 3, 1, false], ['Cocinero/a', 'Koch', 'cuisinier', 2, 2, true], ['Jefe/a de partida', 'Chef de partie', 'chef de partie', 2, 5, true]],
+    'Limpieza y mantenimiento': [['Limpieza', 'Reinigungskraft', 'agent d\'entretien', 1, 0, false], ['Camarera de pisos', 'Zimmermädchen', 'femme de chambre', 1, 0, false], ['Conserje / mantenimiento', 'Hauswart', 'concierge', 2, 2, false]],
+    'Construcción y oficios': [['Peón de obra', 'Bauarbeiter', 'manœuvre', 1, 0, false], ['Albañil', 'Maurer', 'maçon', 2, 2, true], ['Pintor/a', 'Maler', 'peintre', 2, 2, true], ['Electricista', 'Elektroinstallateur', 'électricien', 3, 3, true]],
+    'Logística y transporte': [['Mozo/a de almacén', 'Lagermitarbeiter', 'magasinier', 1, 0, false], ['Carretillero/a', 'Staplerfahrer', 'cariste', 1, 1, false], ['Conductor/a de camión', 'Chauffeur C', 'chauffeur poids lourd', 2, 2, true], ['Planificador/a logístico', 'Disponent', 'disponent', 3, 3, false]],
+    'Salud y cuidados': [['Auxiliar de cuidados', 'Pflegehelfer SRK', 'auxiliaire de santé CRS', 2, 0, false], ['Cuidador/a de personas mayores', 'Betreuer Altersheim', 'accompagnant EMS', 3, 1, false], ['Técnico/a en cuidados (FaGe)', 'Fachfrau Gesundheit', 'ASSC', 3, 2, true], ['Enfermero/a', 'Pflegefachfrau', 'infirmier', 4, 2, true]],
+    'Comercio y ventas': [['Cajero/a', 'Kassierer', 'caissier', 2, 0, false], ['Dependiente/a', 'Verkäufer', 'vendeur', 3, 0, false], ['Encargado/a de tienda', 'Filialleiter', 'gérant de magasin', 4, 5, false]],
+    'Administración y finanzas': [['Recepcionista', 'Empfang', 'réceptionniste', 3, 1, false], ['Administrativo/a', 'Sachbearbeiter', 'employé de commerce', 4, 2, true], ['Contable', 'Buchhalter', 'comptable', 4, 3, true]],
+    'Tecnología e informática': [['Soporte informático', 'IT Support', 'support informatique', 3, 1, false, true], ['Desarrollador/a de software', 'Software Engineer', 'développeur', 2, 3, true, true], ['Administrador/a de sistemas', 'System Engineer', 'ingénieur système', 3, 3, true, true]],
+    'Ingeniería e industria': [['Operario/a de producción', 'Produktionsmitarbeiter', 'opérateur de production', 1, 0, false], ['Mecánico/a', 'Mechaniker', 'mécanicien', 2, 3, true], ['Ingeniero/a', 'Ingenieur', 'ingénieur', 3, 3, true, true]],
+    'Educación y social': [['Ayudante en guardería', 'Kita Miterzieher', 'auxiliaire crèche', 3, 0, false], ['Educador/a en residencia', 'Betreuer Wohnheim', 'éducateur', 3, 2, false], ['Educador/a social', 'Sozialpädagoge', 'éducateur social', 4, 3, true]],
+    'Marketing y comunicación': [['Asistente de marketing', 'Marketing Assistent', 'assistant marketing', 4, 1, false, true], ['Social media', 'Social Media Manager', 'social media manager', 3, 2, false, true], ['Diseñador/a gráfico', 'Grafiker', 'graphiste', 2, 2, true, true]]
+  };
+  const PERMIT_SCORE = { CH: 10, C: 10, B: 10, G: 9, L: 7, UE_SIN: 6, F_N: 5, NO_UE: 2 };
+
+  /* Estimación de compatibilidad por tipo de puesto (no por oferta real). */
+  function matchRole(d, role, lang) {
+    const nombre = { de: 'alemán', fr: 'francés', it: 'italiano' }[lang];
+    let lvl = d.langs[lang] || 0;
+    if (role[6]) lvl = Math.max(lvl, d.langs.en || 0);
+    const needLvl = role[3];
+    const langPts = Math.min(1, lvl / needLvl) * 40;
+    const expPts = role[4] === 0 ? 25 : Math.min(1, (d.anios || 0) / role[4]) * 25;
+    const titlePts = !role[5] ? 15 : (d.formacion >= 1 ? (d.reconocido === 'si' ? 15 : d.reconocido === 'tramite' ? 11 : 7) : 2);
+    const chPts = role[4] === 0 ? 10 : ({ 0: 3, 1: 6, 3: 9, 6: 10 }[d.aniosSuiza] || 3);
+    const pct = Math.round(Math.max(5, Math.min(98, langPts + expPts + titlePts + chPts + (PERMIT_SCORE[d.permiso] || 4))));
+    const falta = [];
+    if (lvl < needLvl) falta.push('Sube tu ' + (role[6] ? nombre + ' (o inglés)' : nombre) + ' a ' + LEVELS[needLvl] + ' (ahora: ' + LEVELS[lvl] + ').');
+    if (role[4] && (d.anios || 0) < role[4]) falta.push('Suelen pedir ' + role[4] + ' años o más de experiencia: empieza por un puesto de ayudante.');
+    if (role[5] && d.formacion < 1) falta.push('Normalmente piden un título del oficio: mira la Lehre o el título para adultos más abajo.');
+    else if (role[5] && d.reconocido !== 'si') falta.push('Haz reconocer tu título en Suiza (SBFI): sube mucho tus opciones.');
+    if (!falta.length) falta.push('Tu perfil encaja: envía tu CV suizo y la carta a estas ofertas.');
+    return { pct: pct, falta: falta };
+  }
+
+  function renderRoles(d) {
+    const c = oppContext(d);
+    const roles = ROLES[d.sector] || (d.puesto ? [[d.puesto, d.puesto, d.puesto, 2, 1, false]] : []);
+    const where = c.place || 'Schweiz';
+    $('#jbRoles').innerHTML = roles.map(function (r) {
+      const m = matchRole(d, r, c.lang);
+      const term = c.lang === 'fr' ? r[2] : r[1];
+      const col = m.pct >= 70 ? '#4fe08a' : m.pct >= 45 ? '#f2c46d' : '#ff6b70';
+      return '<div class="jb-role"><div class="jb-role-top"><div><b>' + escapeHtml(r[0]) + '</b><small data-no-translate>' + escapeHtml(term) + '</small></div>' +
+        '<span class="jb-pct" style="color:' + col + '">' + m.pct + '%</span></div>' +
+        '<div class="jb-bar"><i style="width:' + m.pct + '%;background:' + col + '"></i></div>' +
+        '<ul>' + m.falta.map(function (f) { return '<li>' + escapeHtml(f) + '</li>'; }).join('') + '</ul>' +
+        '<a class="jb-btn jb-btn-red jb-btn-sm" href="' + jobsSearch(term, where, c.lang) + '" target="_blank" rel="noopener">Ver ofertas en ' + escapeHtml(c.place || 'Suiza') + ' →</a></div>';
+    }).join('');
+  }
+
+  /* Agencias de trabajo temporal: la vía más rápida para empezar. */
+  const AGENCIES = [
+    ['Adecco', 'https://www.adecco.com/de-ch'],
+    ['Interiman', ''],
+    ['Coople', 'https://www.coople.com/ch/en/workers/find-work'],
+    ['Careerplus', ''],
+    ['Universal-Job', ''],
+    ['Valjob', ''],
+    ['Randstad', 'https://www.randstad.ch/'],
+    ['Manpower', '']
+  ];
+
+  function renderAgencies(d) {
+    const c = oppContext(d);
+    const where = c.place || 'Schweiz';
+    const term = $('#jbTerm').value.trim();
+    const temp = c.lang === 'fr' ? 'temporaire' : 'temporär';
+    $('#jbAgencies').innerHTML = AGENCIES.map(function (a) {
+      const web = a[1] || googleUrl(a[0] + ' Schweiz Jobs ' + where);
+      return '<div class="jb-agency"><b data-no-translate>' + escapeHtml(a[0]) + '</b>' +
+        '<a href="' + mapsUrl(a[0] + ' ' + where) + '" target="_blank" rel="noopener">📍 Oficina en ' + escapeHtml(c.place || 'tu zona') + '</a>' +
+        '<a href="' + web + '" target="_blank" rel="noopener">🌐 Sus ofertas</a></div>';
+    }).join('') +
+      '<a class="jb-agency jb-agency-all" href="' + jobsSearch((term ? term + ' ' : '') + temp, where, c.lang) + '" target="_blank" rel="noopener"><b>Todos los trabajos temporales</b><span>de ' + escapeHtml(term || 'tu sector') + ' en ' + escapeHtml(c.place || 'Suiza') + ' →</span></a>';
+  }
+
+  /* 1 · Talento: qué profesión le corresponde en Suiza y si su título necesita reconocimiento. */
+  function renderTalento(d) {
+    const c = oppContext(d);
+    const roles = (ROLES[d.sector] || []).map(function (r) { return { r: r, m: matchRole(d, r, c.lang) }; })
+      .sort(function (a, b) { return b.m.pct - a.m.pct; }).slice(0, 3);
+    const fr = c.lang === 'fr';
+    const talento = d.puesto || d.sector || 'tu oficio';
+    const html = ['<h4>Tu talento en Suiza</h4>',
+      '<p>Lo que sabes hacer (<b>' + escapeHtml(talento) + '</b>) en Suiza se busca con estos nombres de profesión. Úsalos en tu CV y en los buscadores:</p>'];
+    if (roles.length) {
+      html.push('<div class="jb-tal-roles">' + roles.map(function (x) {
+        const col = x.m.pct >= 70 ? '#4fe08a' : x.m.pct >= 45 ? '#f2c46d' : '#ff6b70';
+        return '<div class="jb-tal-role"><span class="jb-pct" style="color:' + col + '">' + x.m.pct + '%</span><div><b>' + escapeHtml(x.r[0]) + '</b>' +
+          '<small data-no-translate>' + escapeHtml(fr ? x.r[2] : x.r[1]) + '</small></div></div>';
+      }).join('') + '</div><p class="jb-hint">% de compatibilidad estimado con tu perfil para cada tipo de puesto. En "3 · Empleo" ves qué te falta y las ofertas.</p>');
+    }
+    if (d.formacion >= 1 && d.reconocido !== 'si') {
+      html.push('<p>🎓 <b>Tu título de fuera de Suiza</b>' + (d.reconocido === 'tramite' ? ' está en trámite: cuando lo tengas, tus opciones suben mucho.' : ' puede necesitar reconocimiento para trabajar de lo tuyo.') +
+        ' <a href="' + googleUrl(fr ? 'SEFRI reconnaissance diplômes étrangers' : 'SBFI Anerkennung ausländischer Diplome') + '" target="_blank" rel="noopener">Cómo reconocerlo (' + (fr ? 'SEFRI' : 'SBFI') + ') →</a></p>');
+    } else if (d.formacion < 1) {
+      html.push('<p>🎓 Aún no tienes un título del oficio: en Suiza puedes conseguirlo <b>trabajando y cobrando</b>. Lo tienes en <a href="#formacion">4 · Oportunidades</a>.</p>');
+    }
+    $('#jbTalento').innerHTML = html.join('');
+  }
+
+  function renderOpportunities(d) {
+    const cities = d.destinos.length ? d.destinos : (d.ciudad ? [d.ciudad] : []);
+    if (cities.indexOf(currentCity) === -1) currentCity = cities[0] || '';
+    $('#jbCities').innerHTML = cities.length > 1 ? cities.map(function (ct) {
+      return '<button type="button" class="jb-city' + (ct === currentCity ? ' is-on' : '') + '" data-city="' + escapeHtml(ct) + '" data-no-translate>📍 ' + escapeHtml(ct) + '</button>';
+    }).join('') : '';
+    const c = oppContext(d);
+    $('#jbOppCity').textContent = c.place || 'Suiza';
+    const term = $('#jbTerm');
+    if (!term.dataset.touched) term.value = term.dataset.ai || c.info.kw[c.lang] || d.puesto || '';
+    $('#jbTermHint').textContent = 'Cámbialo por tu profesión en ' + { de: 'alemán', fr: 'francés', it: 'italiano' }[c.lang] + ' (p. ej. ' +
+      { de: '"Koch", "Pflegehelferin", "Lagerist"', fr: '"cuisinier", "aide-soignante", "magasinier"', it: '"cuoco", "badante", "magazziniere"' }[c.lang] + ') y los enlaces se actualizan.';
+    renderTalento(d);
+    renderRoles(d);
+    renderPortals(d);
+    renderAgencies(d);
+    renderIdiomas(d, c);
+    renderLehre(d, c);
+    renderFormarte(d, c);
+    $('#empresas').hidden = false;
+    $('#formacion').hidden = false;
+  }
+
+  /* Cuando la IA escribe el CV en el idioma del cantón, su titular es el mejor término de búsqueda. */
+  function termFromCv(d, out) {
+    const c = oppContext(d);
+    const titular = out && out.cv && out.cv.titular;
+    if (titular && (out.idioma || d.idiomaDocs) === c.lang && !$('#jbTerm').dataset.touched) {
+      $('#jbTerm').value = $('#jbTerm').dataset.ai = titular.split(/[|,·(]/)[0].trim().slice(0, 60);
+      renderPortals(d);
+    }
+  }
+
+  function setupOpportunities() {
+    let t = null;
+    $('#jbCities').addEventListener('click', function (e) {
+      const b = e.target.closest('.jb-city');
+      if (!b) return;
+      currentCity = b.dataset.city;
+      renderOpportunities(readForm());
+      retranslate();
+    });
+    $('#jbTerm').addEventListener('input', function () {
+      this.dataset.touched = '1';
+      clearTimeout(t);
+      t = setTimeout(function () { const d = readForm(); renderPortals(d); renderAgencies(d); retranslate(); }, 300);
     });
   }
 
@@ -658,6 +995,8 @@ const SERVICIO_CONFIG = {
       const d = readForm();
       evaluation = evaluate(d);
       renderResult(d, evaluation);
+      renderOpportunities(d);
+      generate(true);
     });
     $('#jbPrev').addEventListener('click', function () { showStep(current - 1); });
 
@@ -665,6 +1004,7 @@ const SERVICIO_CONFIG = {
     $('#jbForm').addEventListener('submit', function (e) { e.preventDefault(); $('#jbNext').click(); });
 
     setupGenerator();
+    setupOpportunities();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

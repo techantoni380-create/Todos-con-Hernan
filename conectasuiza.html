@@ -45,20 +45,20 @@
       <img class="jb-banner" src="img/conectasuiza-banner.jpg" alt="ConectaSuiza · Talento, CV, empleo y oportunidades · Todos con Hernán" width="1600" height="759">
       <div class="jb-glass jb-hero-text">
         <span class="jb-kicker">🇨🇭 Todos con Hernán · <span data-brand>ConectaSuiza</span></span>
-        <h1>Tu CV suizo, <span>gratis y al momento</span></h1>
+        <h1>Tu talento, <span>tu trabajo en Suiza</span></h1>
         <p class="jb-lead">
-          Responde unas preguntas y nuestra inteligencia artificial te escribe el CV y la carta de motivación
-          según el estándar suizo, en alemán o en español. Los ves en pantalla, los retocas y los descargas en PDF.
-          Sin coste, sin registro y sin esperas.
+          Rellena un solo formulario y te damos todo: qué profesión te corresponde en Suiza y tu % de compatibilidad,
+          tu CV y tu carta escritos por inteligencia artificial, las ofertas y empresas de tu ciudad, las agencias más rápidas
+          y dónde formarte trabajando. Gratis, sin registro y sin esperas.
         </p>
         <div class="jb-hero-actions">
-          <a class="jb-btn jb-btn-red" href="#profiling">Crear mi CV gratis →</a>
+          <a class="jb-btn jb-btn-red" href="#profiling">Empezar gratis →</a>
           <a class="jb-btn jb-btn-ghost" href="#gratis">Qué recibes</a>
         </div>
         <div class="jb-trust">
           <span>🎁 <b>100% gratis</b></span>
           <span>⏱️ <b>5 minutos</b></span>
-          <span>🇪🇸 🇩🇪 <b>Español y alemán</b></span>
+          <span>📍 <b>Ofertas de tu ciudad</b></span>
           <span>🔒 <b>No guardamos</b> tus datos</span>
         </div>
       </div>
@@ -136,7 +136,7 @@
 
           <div class="jb-fields" style="margin-top:22px">
             <div class="jb-field">
-              <label for="jbCanton">¿Dónde buscas trabajo?</label>
+              <label for="jbCanton">Cantón donde quieres trabajar</label>
               <select class="jb-select" id="jbCanton" name="canton" required>
                 <option value="">Elige un cantón o región</option>
                 <optgroup label="Zona alemana">
@@ -155,6 +155,19 @@
                 <option value="TODA">Toda Suiza / aún no lo sé</option>
               </select>
               <p class="jb-error" data-error-for="canton"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbCiudad">Ciudad o pueblo donde vives</label>
+              <input class="jb-input" id="jbCiudad" name="ciudad" type="text" autocomplete="address-level2" placeholder="Ej.: Winterthur" required>
+              <p class="jb-error" data-error-for="ciudad"></p>
+            </div>
+            <div class="jb-field">
+              <label for="jbDestino">Ciudad(es) donde quieres trabajar <span class="opt">(opcional)</span></label>
+              <input class="jb-input" id="jbDestino" name="destino" type="text" placeholder="Ej.: Zürich, Winterthur. Vacío = tu ciudad">
+            </div>
+            <div class="jb-field">
+              <label for="jbEdad">Edad <span class="opt">(opcional)</span></label>
+              <input class="jb-input" id="jbEdad" name="edad" type="number" min="15" max="80" inputmode="numeric" placeholder="Ej.: 34">
             </div>
             <div class="jb-field">
               <label for="jbPermiso">Permiso de residencia</label>
@@ -392,7 +405,7 @@
       <div class="jb-result jb-panel" id="jbResult" aria-live="polite">
         <div class="jb-result-top">
           <div class="jb-orient">
-            <small>Tu evaluación gratuita · <span data-brand>ConectaSuiza</span></small>
+            <small>1 · Tu talento · <span data-brand>ConectaSuiza</span></small>
             <h3 id="jbOrientTitle">Perfil operativo</h3>
             <p id="jbOrientText"></p>
             <div class="jb-meter">
@@ -403,6 +416,7 @@
           </div>
           <div class="jb-scores" id="jbScores"></div>
         </div>
+        <div class="jb-talento" id="jbTalento"></div>
         <div class="jb-findings">
           <div class="jb-weak">
             <h4>Dónde cojean probablemente tus candidaturas</h4>
@@ -414,7 +428,9 @@
           </div>
         </div>
         <p style="margin-top:20px;text-align:center">
-          <a class="jb-btn jb-btn-red" href="#generar" id="jbToPacks">Crear mi CV y mi carta con IA →</a>
+          <a class="jb-btn jb-btn-red" href="#generar" id="jbToPacks">2 · Mi CV y mi carta ↓</a>
+          <a class="jb-btn jb-btn-ghost" href="#empresas">3 · Empleo ↓</a>
+          <a class="jb-btn jb-btn-ghost" href="#formacion">4 · Oportunidades ↓</a>
         </p>
       </div>
     </section>
@@ -425,7 +441,7 @@
     <section class="jb-wrap jb-section" id="generar" hidden>
       <div class="jb-panel jb-gen-head">
         <div>
-          <h2>Tu CV y tu carta</h2>
+          <h2>2 · Tu CV y tu carta</h2>
           <p class="jb-hint" id="jbGenNote">Revisa el texto: puedes hacer clic en cualquier parte y cambiarlo. Añade tu foto y descarga el PDF.</p>
         </div>
         <div class="jb-gen-actions">
@@ -443,30 +459,79 @@
     </section>
 
     <!-- ===================================================
+         EMPRESAS Y OFERTAS (resultado)
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="empresas" hidden>
+      <div class="jb-panel jb-opps-head">
+        <span class="jb-kicker">3 · Empleo</span>
+        <h2>Empresas y ofertas para ti en <span id="jbOppCity" data-no-translate>tu ciudad</span></h2>
+        <div class="jb-cities" id="jbCities"></div>
+        <p class="jb-hint">Cada botón abre las <b>ofertas reales de hoy</b> en los portales de empleo suizos, ya filtradas por tu profesión y tu ciudad. Debajo tienes los tipos de empresa de tu zona que más contratan tu perfil: ábrelos en el mapa para ver sus nombres y visita su web de empleo.</p>
+        <div class="jb-term">
+          <label for="jbTerm">Buscamos ofertas de:</label>
+          <input class="jb-input" id="jbTerm" type="text" data-no-translate>
+          <span class="jb-hint" id="jbTermHint"></span>
+        </div>
+      </div>
+      <h3 class="jb-opps-sub">Puestos para ti y tu % de compatibilidad</h3>
+      <p class="jb-hint jb-opps-intro">Estimación por tipo de puesto según tu idioma, experiencia, formación y permiso (no es la nota de una oferta concreta). Debajo de cada uno, lo que te falta para subirla.</p>
+      <div class="jb-roles" id="jbRoles"></div>
+      <h3 class="jb-opps-sub">Todas las ofertas de hoy</h3>
+      <div class="jb-portals" id="jbPortals"></div>
+      <h3 class="jb-opps-sub">⚡ Lo más rápido: agencias de trabajo temporal</h3>
+      <p class="jb-hint jb-opps-intro">Las agencias colocan a gente cada semana, a menudo en pocos días. Ve a su oficina con tu CV suizo impreso o inscríbete en su web: muchos trabajos temporales acaban en contrato fijo.</p>
+      <div class="jb-agencies" id="jbAgencies"></div>
+      <h3 class="jb-opps-sub">Empresas de tu zona que buscan tu perfil</h3>
+      <div class="jb-employers" id="jbEmployers"></div>
+      <p class="jb-hint jb-opps-note">ConectaSuiza no inventa ofertas: te lleva directamente a las vacantes publicadas hoy. Con tu CV en alemán o francés puedes enviar candidaturas espontáneas a las empresas del mapa.</p>
+    </section>
+
+    <!-- ===================================================
+         IDIOMAS Y FORMACIÓN (resultado)
+         =================================================== -->
+    <section class="jb-wrap jb-section" id="formacion" hidden>
+      <div class="jb-panel jb-opps-head">
+        <span class="jb-kicker">4 · Oportunidades</span>
+        <h2>Trabaja y fórmate a la vez</h2>
+        <p class="jb-hint">Trabajos que te pagan mientras estudias y te llevan a un título suizo, dónde aprender el idioma del cantón cerca de ti y cómo conseguir tu certificado.</p>
+      </div>
+      <div class="jb-employers" id="jbFormarteBox"></div>
+      <div class="jb-grid2">
+        <div class="jb-panel" id="jbIdiomasBox"></div>
+        <div class="jb-panel" id="jbLehreBox"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================
          LO QUE RECIBES (GRATIS)
          =================================================== -->
     <section class="jb-wrap jb-section jb-glass jb-block" id="gratis">
       <h2>Lo que recibes, <span>gratis</span></h2>
       <p class="jb-sub">Un servicio de Todos con Hernán para la comunidad hispanohablante en Suiza. Sin precios, sin letra pequeña.</p>
-      <div class="jb-grid3">
+      <div class="jb-grid3 jb-grid4">
+        <article class="jb-card">
+          <div class="jb-ico">⭐</div>
+          <h3>1 · Talento</h3>
+          <p>Qué profesión te corresponde en Suiza, cómo se llama en alemán o francés y tu % de compatibilidad.</p>
+        </article>
         <article class="jb-card">
           <div class="jb-ico">📄</div>
-          <h3>CV según el estándar suizo</h3>
-          <p>Claro, en 1 o 2 páginas, con el formato y la foto que esperan las empresas suizas. Descárgalo en PDF.</p>
+          <h3>2 · CV y carta</h3>
+          <p>Escritos por IA en formato suizo, editables, con tu foto y listos en PDF.</p>
         </article>
         <article class="jb-card">
-          <div class="jb-ico">✉️</div>
-          <h3>Carta de motivación</h3>
-          <p>Una carta personalizada que cuenta lo que te hace diferente, lista para adaptar a cada oferta.</p>
+          <div class="jb-ico">💼</div>
+          <h3>3 · Empleo</h3>
+          <p>Las ofertas de hoy en tu ciudad, las empresas que buscan tu perfil y las agencias suizas más rápidas.</p>
         </article>
         <article class="jb-card">
-          <div class="jb-ico">🧭</div>
-          <h3>Tu evaluación</h3>
-          <p>Hacia qué puestos apuntar, qué mejorar primero y dónde cojean hoy tus candidaturas.</p>
+          <div class="jb-ico">🎓</div>
+          <h3>4 · Oportunidades</h3>
+          <p>Cursos de idioma cerca de ti, Lehre con sueldo y empresas que te pagan la formación.</p>
         </article>
       </div>
       <p style="margin:26px 0 0;text-align:center">
-        <a class="jb-btn jb-btn-red" href="#profiling">Crear mi CV gratis →</a>
+        <a class="jb-btn jb-btn-red" href="#profiling">Empezar gratis →</a>
       </p>
     </section>
 
