@@ -235,3 +235,7 @@ h1, h2, h3, .jb-section h2 { color: var(--text); text-shadow: none !important; }
 .csm-flag { filter: drop-shadow(0 4px 8px rgba(19,41,61,.25)); }
 /* % de compatibilidad legible sobre blanco */
 body { --pct-hi: #1f8a4c; --pct-mid: #b7791f; --pct-lo: #c81e25; }
+/* Sin el banner dentro de la página: la escena animada ocupa su lugar */
+.jb-hero-left { margin-top: clamp(40px, 6vw, 90px); }
+.jb-hero-left .jb-banner { margin-top: 0; }
+@media (max-width: 820px) { .jb-hero-left { margin-top: 0; } }

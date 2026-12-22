@@ -111,13 +111,14 @@
     const top = document.querySelector('.cs-scene-svg');
     if (top) top.insertAdjacentHTML('beforeend', plane('cs-plane-top', 0, 150, 1.1) + flock(0, 210, 1.3));
 
-    /* Escena bajo el banner */
-    const banner = document.querySelector('.jb-hero .jb-banner');
-    if (banner) {
+    /* Escena animada en la columna izquierda del hero (antes iba bajo el banner) */
+    const hero = document.querySelector('.jb-hero');
+    if (hero) {
       const left = document.createElement('div');
       left.className = 'jb-hero-left';
-      banner.parentNode.insertBefore(left, banner);
-      left.appendChild(banner);
+      const banner = hero.querySelector('.jb-banner');
+      hero.insertBefore(left, banner || hero.firstChild);
+      if (banner) left.appendChild(banner);
       left.insertAdjacentHTML('beforeend', '<div class="cs-rail">' + heroRail() + '</div>');
     }
 
